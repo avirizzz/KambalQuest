@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-mist: #f8f4ee;
+  --color-haze: #ece5da;
+  --color-ink: #1f2530;
+  --color-slate: #5b6573;
+  --color-amber: #f2994a;
+  --color-sage: #a9bfa9;
+  --color-moss: #5f8f6b;
+  --color-sky: #c5d5e0;
+  --color-rose: #eab3a3;
+  --color-flame: #e0673f;
+  --font-display: var(--f-display);
+  --font-sans: var(--f-body);
+  --font-mono: var(--f-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-mist);
+  color: var(--color-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@utility edge {
+  border: 1.5px solid var(--color-ink);
+}
+
+@utility pop {
+  box-shadow: 3px 3px 0 0 var(--color-ink);
+}
+
+@utility press {
+  transition: transform 0.15s, box-shadow 0.15s;
+  &:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--color-ink);
+  }
+  &:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 var(--color-ink);
+  }
+}
+
+@utility glass {
+  background: rgb(255 255 255 / 0.6);
+  backdrop-filter: blur(18px) saturate(1.3);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 1.25rem;
+}
+
+@utility no-bar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
