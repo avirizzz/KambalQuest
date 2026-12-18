@@ -78,12 +78,17 @@ function Card({ r, more }: { r: Req; more: number }) {
             <p className="label tabular-nums text-mute">0:{String(Math.max(left, 0)).padStart(2, "0")}</p>
           </div>
 
-          <h2 className="mt-4 font-display text-5xl leading-none">{r.area}</h2>
+          <h2 className="mt-4 font-display text-5xl leading-none">{r.title}</h2>
+          <p className="label mt-2 text-mute">{r.area}{r.gender ? ` · ${r.gender} ${r.size}` : ""}</p>
           <p className="label mt-3 flex flex-wrap gap-x-4 gap-y-1 whitespace-nowrap text-fg">
             <span>{km.toFixed(1)} km</span>
             <span>{etaMin(km)} min</span>
-            <span className="text-mute">from {r.by.name}</span>
+            <span className="text-mute">{r.behalf ? "raised for a seeker by" : "from"} {r.by.name}</span>
           </p>
+          {r.photo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={r.photo} alt="Spot" className="mt-3 h-24 border border-fg/20" />
+          )}
           {r.note && <p className="mt-3 text-mute">{r.note}</p>}
           {error && <p className="label mt-3 text-flame">{error}</p>}
 

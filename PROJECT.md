@@ -2,7 +2,7 @@
 
 Single source of truth for this repo. Read this file first in every session. Update it after every edit that changes goals, stack, structure or status. Do not reload old chat transcripts; if something is missing here, ask the user or read the code.
 
-Last updated: 2026-12-18 (design A approved and ported to the app: landing, story map, /home).
+Last updated: 2026-12-18 (NCR coverage, three roles, item forms, NGOs, alerts, Run tonight, stock levels).
 
 ## 1. Goals
 
@@ -38,7 +38,7 @@ Core maths:
 - Per-spot presence model for people who may have left: `p_present = alpha / (alpha + beta)` (Beta posterior).
 - Optional: Rekognition person count and blur check; Jacket Swap matching with Bedrock vision and `linear_sum_assignment`.
 
-User types (Cognito groups): Spotter, Volunteer, Donor, Coordinator, Seeker (a needy person who has a phone).
+User types (Cognito groups): Seeker (needy person with a phone), Volunteer (delivers, spots, donates, joins drives; one person can do all on different nights), Coordinator (runs an NGO or drive: alerts, stock, Run tonight). Spotter and Donor were merged into Volunteer on 2026-12-18. Coverage is all of Delhi NCR: Delhi, Gurugram, Noida, Ghaziabad.
 
 Pipeline: EventBridge Scheduler to Step Functions (fetch, need, LP, CVRP, quests, notify), with a "Run tonight" button. Live re-plan: DynamoDB Stream to Step Functions. Alerts: AppSync subscriptions and Web Push. Sharing: native share sheet to WhatsApp (no bot), public alert page at `/q/<shareToken>`.
 
@@ -79,18 +79,18 @@ Layout rule: phone gets a bottom Dock (hexagon centre button that opens an actio
 
 ## 5. Repo layout
 
-- `app/`: `layout.tsx`, `globals.css`, `page.tsx` (landing), `signin/` (demo sign-in), `(app)/` route group (`layout.tsx` = session shell, `home/`, `map/`, `quests/`, `me/`), `api/auth/{signin,signout}`, `api/requests` (GET, POST), `api/requests/[id]` (PATCH accept or complete), `api/requests/stream` (SSE).
+- `app/`: `layout.tsx`, `globals.css`, `page.tsx` (landing), `signin/` (demo sign-in), `(app)/` route group (`layout.tsx` = session shell, `home/`, `map/`, `quests/`, `me/`, `alerts/`, `tonight/` and `stock/` (coordinator only)), `api/auth/{signin,signout}`, `api/requests` (GET, POST), `api/requests/[id]` (PATCH accept or complete), `api/requests/stream` (SSE), `api/stock` (GET, POST), `api/alerts` (GET, POST), `api/alerts/[id]` (PATCH join or leave), `api/messages` (GET, POST), `api/ngo` (GET, POST).
 - `proxy.ts`: verifies the session cookie, redirects signed-out users to `/signin`, blocks routes the role lacks a permission for. The `matcher` must be a static array literal and kept in step with the routes.
-- `components/ui/`: LinkButton, Logo. `components/landing/`: Smooth, Cursor, Nav, Hero, LiveNow, Statement, Story plus `useStoryMap`, Marquee, Hood, Facts, Roles, Dawn, Footer, Magnetic, Rise.
+- `components/ui/`: LinkButton, Logo, Sheet (bottom sheet on phone, centred panel on desktop), Field (Field, Select, PrimaryButton). `components/landing/`: Smooth, Cursor, Nav, Hero, LiveNow, Statement, Story plus `useStoryMap`, Marquee, Hood, Facts, Roles, Dawn, Footer, Magnetic, Rise.
 - `components/nav/`: Dock (phone), `useTabs` (permission-filtered tabs). `components/session/`: SessionProvider (`useSession`, `useCan`, `<Can>`), Guard (server permission check in Suspense).
-- `components/live/`: ConditionsCard, RequestsProvider (SSE client, popup queue, composer state), RequestPopup (Uber-style accept popup), Composer (new request sheet), LiveMap (MapLibre plus H3 need hexes plus live pins).
-- `components/home/`: Sidebar, NavItem, RoleBadge, TopBar, Section, Actions, Feed (Quests near you), MyRequests (seeker tracker), RoleSections, Impact, Zones, MobileHome, DesktopHome, `useCreateAction`. `components/map/`: MapScreen.
+- `components/live/`: ConditionsCard, RequestsProvider (SSE client, popup queue, composer state), RequestPopup (Uber-style accept popup), Composer (one sheet for need, behalf, spot, donation and message), WhereField (city chips, area grid, device location), PhotoField (optional photo, shrunk client side), LiveMap (MapLibre plus H3 need hexes plus live pins).
+- `components/home/`: Sidebar, NavItem, RoleBadge, TopBar, Section, Actions, Feed (Quests near you), MyRequests (seeker tracker), RoleSections, Impact, Zones, MobileHome, DesktopHome, `useCreateAction`. `components/map/`: MapScreen. `components/ops/`: AlertsScreen, AlertCard, AlertForm, StockScreen (sortable), TonightScreen. `components/me/`: NgoPicker.
 - `lib/auth/`: `roles.ts` (roles, `Perm`, `can`), `users.ts` (demo users), `token.ts` (HMAC-SHA256 signed cookie `kq_session`), `session.ts` (`getSession`, `requireSession`, `requirePerm`), `routes.ts` (route to permission map).
-- `lib/requests/`: `types.ts`, `rules.ts` (`canSee`), `store.ts` (in-memory store plus subscribe, seeds 4 open requests).
-- `lib/`: `need.ts` (wind chill, H3 hex grid, need score, `needGeo`), `weather.ts` (SWR hooks), `map.ts` (shared MapLibre setup), `geo.ts` (hub distance, ETA), `areas.ts`, `nav.ts`, `data.ts` (roles, actions with `perm`, steps, hood, facts, impact, zone names), `story.ts`, `gsap.ts`, `useNow.ts`.
+- `lib/requests/`: `types.ts`, `rules.ts` (`canSee`), `store.ts` (in-memory store plus subscribe, validates input, seeds 6 open requests across NCR; completing a donation adds stock). `lib/ops/`: `types.ts`, `ngos.ts` (4 NGOs, each managed by a coordinator), `store.ts` (server-only: stock, alerts, messages, NGO membership). `lib/catalog.ts` (item list, genders, sizes), `lib/call.ts` (fetch helper).
+- `lib/`: `need.ts` (wind chill, H3 hex grid, need score, `needGeo`), `weather.ts` (SWR hooks), `map.ts` (shared MapLibre setup), `geo.ts` (hub distance, ETA), `areas.ts` (21 areas in 4 cities, NCR bounds, nearest area), `nav.ts`, `data.ts` (roles, actions with `perm`, steps, hood, facts, impact, zone names), `story.ts`, `gsap.ts`, `useNow.ts`.
 - `scripts/copy-maplibre.mjs`: copies the MapLibre worker into `public/maplibre/`.
 - `amplify/`, `solver/`, `sim/`, `data/`: backend, solver, simulation and seed data (mostly empty).
-- Pushed to https://github.com/avirizzz/KambalQuest.git at commit 567c94e (old design). Local commit `63dc846` (design style update) is not pushed; RBAC and live requests work is uncommitted. Do not commit or push unless the user asks.
+- Pushed to https://github.com/avirizzz/KambalQuest.git up to commit `122edd5` (RBAC, live requests). The 2026-12-18 role rework below is uncommitted. Do not commit or push unless the user asks.
 
 ## 6. Current state
 
@@ -109,12 +109,20 @@ Done (2026-12-18, app pass):
 - Static quests list removed (user: not scalable, will change later); the store seeds 4 open requests instead.
 - Checks: `tsc`, lint and `next build` pass. Browser checked at 375 px and 1280 px as volunteer; seeker flow checked via curl.
 
+Done (2026-12-18, role rework):
+- NCR coverage: 21 areas in Delhi, Gurugram, Noida, Ghaziabad; need map hex grid and map camera cover the region.
+- Roles cut to seeker, volunteer, coordinator (18 permissions). Seeker: "I need..." with item dropdown (blanket, jacket, sweater, socks, cap and gloves, shawl, warm food, medicine, tent) and a "Call a helper" message to coordinators (stub for a later feature).
+- Volunteer: Navigate and Mark delivered appear only after accepting a quest; Report a spot is one form with location from the device and an optional photo; Share alert; Donate with item dropdown plus drop-off points; Join a drive (alerts); raise a request for a seeker; pick an NGO or work independently on `/me`.
+- Coordinator: Post an alert (drive or activity, optional volunteer slots, audience all or own NGO), Run tonight (active jobs with volunteer and NGO, waiting requests, recent spots with photos, busy and free volunteers, seeker messages, filter All or My NGO), Stock levels (sort by item, gender, size, quantity, donated date; filter by item; add stock). Run tonight and Stock are in the sidebar and the phone action sheet, not the phone dock.
+- Checks: `tsc`, lint and `next build` pass. RBAC verified with curl for all three roles (pages and APIs). Browser checked at 375 px and 1280 px.
+
 Known gaps:
 - Sign-in is demo only (pick an identity, no password). Stand-in for Cognito groups; `SessionUser` shape is the same.
 - Request store is in memory on `globalThis` and SSE works on a single Node process only. Replace with DynamoDB plus AppSync.
 - Volunteer distance is measured from a fixed hub (Connaught Place), not real geolocation.
-- Alerts tab is still "soon". Impact numbers are still static.
-- Spotter, donor and coordinator views are not yet checked in the browser.
+- Impact numbers are still static. Weather is Delhi only. NCR area coordinates are approximate stand-ins.
+- Alerts, stock, messages and NGO data are in memory and polled with SWR (about 4 s), not pushed. Photos are small JPEG data URLs held in memory.
+- "Call a helper" and "Message us" only land in Run tonight. Device location flow and photo upload not exercised in a real browser (need real permission).
 - Quests model (claiming, routing, GPS completion) is deferred.
 
 Not started: every backend piece (Amplify, solver, pipeline), quests logic, under-the-hood panel, README and writeup.

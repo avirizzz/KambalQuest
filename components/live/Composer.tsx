@@ -1,33 +1,55 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import clsx from "clsx";
-import { X } from "lucide-react";
+import { AnimatePresence } from "motion/react";
+import { Minus, Plus } from "lucide-react";
 import { areas } from "@/lib/areas";
-import { kinds } from "@/lib/requests/types";
+import { call } from "@/lib/call";
+import { genders, isWorn, itemNames, sizes } from "@/lib/catalog";
+import type { Draft } from "@/lib/requests/types";
+import { Field, PrimaryButton, Select, input } from "@/components/ui/Field";
+import { Sheet } from "@/components/ui/Sheet";
+import { PhotoField } from "./PhotoField";
 import { useLive } from "./RequestsProvider";
+import { WhereField, type Pos } from "./WhereField";
 
-const snap = [0.76, 0, 0.24, 1] as const;
+const heads = {
+  need: ["Ask for help", "I need…"],
+  behalf: ["On behalf of a seeker", "Who needs what?"],
+  spot: ["Report a spot", "Where are they?"],
+  donation: ["Donate", "What are you giving?"],
+  message: ["Call a helper", "Message us"],
+} as const;
 
 export function Composer() {
-  const { composer } = useLive();
-  return <AnimatePresence>{composer && <Sheet key="sheet" />}</AnimatePresence>;
+  const { draft } = useLive();
+  return <AnimatePresence>{draft && <Form key="form" draft={draft} />}</AnimatePresence>;
 }
 
-function Sheet() {
-  const { composer, openComposer, create } = useLive();
+function Form({ draft }: { draft: Draft }) {
+  const { openComposer, create } = useLive();
+  const [item, setItem] = useState(itemNames[0]);
+  const [qty, setQty] = useState(1);
+  const [gender, setGender] = useState<string>(genders[0]);
+  const [size, setSize] = useState<string>(sizes[0]);
   const [area, setArea] = useState(areas[0].name);
+  const [pos, setPos] = useState<Pos | null>(null);
+  const [photo, setPhoto] = useState<string>();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  if (!composer) return null;
+
+  const { kind } = draft;
+  const [label, title] = heads[kind === "need" && draft.behalf ? "behalf" : kind];
   const close = () => openComposer(null);
 
   async function send() {
-    if (!composer) return;
+    if (kind === "message" && !note.trim()) return setError("Write a message first.");
     setBusy(true);
-    const err = await create(composer, area, note);
+    const err =
+      kind === "message"
+        ? await call("/api/messages", "POST", { text: note })
+        : await create({ kind, item, qty, gender, size, area, ...pos, note, photo, behalf: draft.behalf });
     if (err) {
       setError(err);
       setBusy(false);
@@ -35,63 +57,60 @@ function Sheet() {
   }
 
   return (
-    <motion.div className="fixed inset-0 z-[60]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <button aria-label="Close" onClick={close} className="absolute inset-0 bg-night/85" />
-      <motion.div
-        role="dialog"
-        aria-label={kinds[composer].label}
-        initial={{ y: "100%" }}
-        animate={{ y: 0, transition: { duration: 0.5, ease: snap } }}
-        exit={{ y: "100%", transition: { duration: 0.4, ease: snap } }}
-        className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto border-t border-gold bg-night p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[34rem] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:border"
-      >
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="label text-gold">{kinds[composer].label}</p>
-            <h2 className="mt-2 text-5xl leading-none">Where?</h2>
-          </div>
-          <button aria-label="Close" onClick={close} className="grid size-10 place-items-center border border-fg/20 hover:border-gold hover:text-gold">
-            <X className="size-4" />
-          </button>
-        </div>
-
-        <div className="mt-5 grid grid-cols-2 gap-px bg-fg/15">
-          {areas.map((a) => (
-            <button
-              key={a.name}
-              onClick={() => setArea(a.name)}
-              aria-pressed={area === a.name}
-              className={clsx(
-                "label bg-night p-3 text-left transition-colors duration-300 ease-snap",
-                area === a.name ? "bg-gold! text-night" : "text-mute hover:text-gold",
+    <Sheet label={label} title={title} onClose={close}>
+      {kind === "message" ? (
+        <p className="mt-3 text-mute">Tell us what is happening. A coordinator reads every message.</p>
+      ) : (
+        <>
+          {kind !== "spot" && (
+            <div className="mt-5 grid grid-cols-[1fr_auto] items-end gap-3">
+              <Select label="Item" value={item} options={itemNames} onChange={setItem} />
+              <Stepper value={qty} onChange={setQty} />
+              {isWorn(item) && (
+                <div className="col-span-2 grid grid-cols-2 gap-3">
+                  <Select label="For" value={gender} options={genders} onChange={setGender} />
+                  <Select label="Size" value={size} options={sizes} onChange={setSize} />
+                </div>
               )}
-            >
-              {a.name}
-            </button>
-          ))}
-        </div>
+            </div>
+          )}
+          <WhereField area={area} pos={pos} onArea={setArea} onPos={setPos} auto={kind === "spot"} />
+          {kind === "spot" && <PhotoField value={photo} onChange={setPhoto} />}
+        </>
+      )}
 
-        <label className="label mt-5 block text-mute" htmlFor="note">
-          Note · optional
-        </label>
+      <Field label={kind === "message" ? "Message" : "Note · optional"} className="mt-5 block">
         <textarea
-          id="note"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          maxLength={140}
-          rows={2}
-          placeholder="How many people, landmark, anything useful"
-          className="mt-2 w-full resize-none border border-fg/20 bg-transparent p-3 outline-none placeholder:text-mute/60 focus:border-gold"
+          maxLength={kind === "message" ? 400 : 140}
+          rows={kind === "message" ? 5 : 2}
+          placeholder={kind === "message" ? "Where you are, what you need, how urgent" : "How many people, landmark, anything useful"}
+          className={`${input} resize-none`}
         />
-        {error && <p className="label mt-3 text-flame">{error}</p>}
-        <button
-          onClick={send}
-          disabled={busy}
-          className="cta mt-5 w-full justify-center border-gold bg-gold text-night hover:border-fg hover:bg-fg disabled:opacity-60"
-        >
-          {busy ? "Sending" : "Send request"}
-        </button>
-      </motion.div>
-    </motion.div>
+      </Field>
+
+      {error && <p className="label mt-3 text-flame">{error}</p>}
+      <div className="mt-5">
+        <PrimaryButton onClick={send} busy={busy}>
+          {busy ? "Sending" : kind === "message" ? "Send message" : kind === "donation" ? "Offer donation" : "Send request"}
+        </PrimaryButton>
+      </div>
+    </Sheet>
+  );
+}
+
+function Stepper({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const step = "grid size-12 place-items-center border border-fg/20 hover:border-gold hover:text-gold";
+  return (
+    <div className="flex items-center">
+      <button type="button" aria-label="Fewer" onClick={() => onChange(Math.max(1, value - 1))} className={step}>
+        <Minus className="size-4" />
+      </button>
+      <span className="label w-10 text-center tabular-nums text-fg">{value}</span>
+      <button type="button" aria-label="More" onClick={() => onChange(Math.min(99, value + 1))} className={step}>
+        <Plus className="size-4" />
+      </button>
+    </div>
   );
 }

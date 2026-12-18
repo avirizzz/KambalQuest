@@ -3,6 +3,7 @@ import { requireSession } from "@/lib/auth/session";
 import { permsOf } from "@/lib/auth/roles";
 import { roles } from "@/lib/data";
 import { Section } from "@/components/home/Section";
+import { NgoPicker } from "@/components/me/NgoPicker";
 
 export default function MePage() {
   return (
@@ -22,6 +23,11 @@ async function Profile() {
         <h1 className="mt-2 text-6xl leading-none">{me.name}</h1>
         <p className="mt-3 text-mute">{role.blurb}</p>
       </div>
+      {me.role !== "seeker" && (
+        <Section title={me.role === "coordinator" ? "Your NGO" : "Your NGO · or work independently"}>
+          <NgoPicker />
+        </Section>
+      )}
       <Section title="What you can do">
         <ul className="flex flex-wrap gap-px bg-fg/15">
           {permsOf(me.role).map((p) => (

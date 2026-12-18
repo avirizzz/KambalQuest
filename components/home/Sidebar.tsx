@@ -20,9 +20,9 @@ export function Sidebar() {
           <NavItem key={t.id} tab={t} />
         ))}
       </nav>
-      {create?.kind && (
+      {create?.open && (
         <button
-          onClick={() => openComposer(create.kind!)}
+          onClick={() => openComposer(create.open!)}
           className="cta justify-center border-gold bg-gold text-night hover:border-fg hover:bg-fg hover:text-page"
         >
           <Plus className="size-4" /> {create.label}

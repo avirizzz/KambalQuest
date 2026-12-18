@@ -65,7 +65,7 @@ export function LiveMap({ className, interactive = false, selected, onPick }: Pr
     if (!box.current) return;
     let gone = false;
     let made: MapLibre | undefined;
-    createMap(box.current, { interactive, center: [77.225, 28.625], zoom: 10.4 }).then((m) => {
+    createMap(box.current, { interactive, center: [77.2, 28.58], zoom: 9.4 }).then((m) => {
       if (gone) return m.remove();
       made = m;
       addLayers(m);

@@ -21,10 +21,14 @@ export function MapScreen() {
         {r ? (
           <>
             <p className="label text-gold">{kinds[r.kind].label} · {r.status}</p>
-            <h2 className="mt-2 text-5xl leading-none">{r.area}</h2>
+            <h2 className="mt-2 text-5xl leading-none">{r.title}</h2>
             <p className="label mt-3 text-mute">
-              {km.toFixed(1)} km · {etaMin(km)} min · from {r.by.name}
+              {r.area} · {km.toFixed(1)} km · {etaMin(km)} min · from {r.by.name}
             </p>
+            {r.photo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={r.photo} alt="Spot" className="mt-3 h-28 border border-fg/20" />
+            )}
             {r.note && <p className="mt-3 text-mute">{r.note}</p>}
             {r.status === "open" && canAccept && (
               <button

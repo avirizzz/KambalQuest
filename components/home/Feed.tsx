@@ -50,9 +50,9 @@ function Row({ r, now, accept, mine }: { r: Req; now: number; accept?: boolean; 
   return (
     <li className={clsx("flex items-center gap-4 py-4", mine ? "px-4" : "border-t border-fg/15 first:border-t-0")}>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-display text-2xl leading-tight">{kinds[r.kind].title}</p>
+        <p className="truncate font-display text-2xl leading-tight">{r.title}</p>
         <p className="label truncate text-mute">
-          {r.area} · {km.toFixed(1)} km · {etaMin(km)} min · {ago(r.at, now)}
+          {r.area}{r.gender ? ` · ${r.gender} ${r.size}` : ""} · {km.toFixed(1)} km · {etaMin(km)} min · {ago(r.at, now)}
         </p>
       </div>
       {(accept || mine) && (
@@ -62,7 +62,7 @@ function Row({ r, now, accept, mine }: { r: Req; now: number; accept?: boolean; 
         >
           {mine ? (
             <>
-              <Check className="size-3.5" /> Delivered
+              <Check className="size-3.5" /> {kinds[r.kind].done}
             </>
           ) : (
             kinds[r.kind].verb

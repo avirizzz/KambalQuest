@@ -5,6 +5,15 @@ export type Hex = { id: string; path: string; need: number; heat: number; cx: nu
 
 const CENTER = { lat: 28.6315, lng: 77.2167 };
 
+/** City centres the need grid is built around, so Gurugram, Noida and Ghaziabad are covered too. */
+const hubs = [
+  { ...CENTER, rings: 12 },
+  { lat: 28.4595, lng: 77.0266, rings: 9 },
+  { lat: 28.5708, lng: 77.326, rings: 7 },
+  { lat: 28.6692, lng: 77.4538, rings: 7 },
+];
+const ncrCells = [...new Set(hubs.flatMap((h) => gridDisk(latLngToCell(h.lat, h.lng, 8), h.rings)))];
+
 export const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 
 export const windChill = (temp: number, kmh: number) => {
@@ -25,8 +34,8 @@ const needOf = (id: string, env: Env) => {
 };
 
 /** Same need score as buildHexes, as GeoJSON for the real map. `heat` is 0..1 against the hottest hex. */
-export function needGeo(env: Env, rings = 12) {
-  const cells = gridDisk(latLngToCell(CENTER.lat, CENTER.lng, 8), rings);
+export function needGeo(env: Env) {
+  const cells = ncrCells;
   const needs = cells.map((id) => needOf(id, env));
   const peak = Math.max(...needs);
   return {

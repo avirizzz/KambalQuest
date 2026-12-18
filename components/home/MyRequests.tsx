@@ -21,10 +21,10 @@ export function MyRequests() {
       {mine.map((r) => (
         <li key={r.id} className="bg-night py-4 first:pt-0">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="font-display text-2xl leading-tight">{r.area}</p>
+            <p className="font-display text-2xl leading-tight">{r.title}</p>
             <p className="label shrink-0 text-mute">{ago(r.at, now)}</p>
           </div>
-          <p className="label mt-1 text-mute">{kinds[r.kind].label}</p>
+          <p className="label mt-1 text-mute">{r.area}{r.behalf ? " · for a seeker" : ""}</p>
           <Track r={r} />
         </li>
       ))}
@@ -34,7 +34,7 @@ export function MyRequests() {
 
 function Track({ r }: { r: Req }) {
   const at = steps.indexOf(r.status);
-  const names = ["Sent", r.helper ? `Accepted by ${r.helper.name}` : "Accepted", "Delivered"];
+  const names = ["Sent", r.helper ? `Accepted by ${r.helper.name}` : "Accepted", kinds[r.kind].done];
   return (
     <ol className="mt-3 grid grid-cols-3 gap-1">
       {names.map((n, i) => (

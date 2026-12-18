@@ -15,7 +15,7 @@ export default function ConditionsCard({ className }: { className?: string }) {
   return (
     <div className={clsx("border border-fg/15 p-5", className)}>
       <div className="label flex items-center justify-between text-mute">
-        <span>Delhi · now</span>
+        <span>Delhi NCR · now</span>
         <span className="flex items-center gap-2">
           <i className={clsx("size-1.5 rounded-full bg-gold", live && "animate-pulse")} />
           {live ? "live" : "sample"}

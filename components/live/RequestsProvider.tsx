@@ -1,16 +1,17 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Kind, LiveEvent, Req } from "@/lib/requests/types";
+import { call } from "@/lib/call";
+import type { Draft, LiveEvent, NewReq, Req } from "@/lib/requests/types";
 import { useCan, useSession } from "@/components/session/SessionProvider";
 
 type Ctx = {
   items: Req[];
   /** Fresh requests waiting in the accept popup, oldest first. */
   incoming: Req[];
-  composer: Kind | null;
-  openComposer: (kind: Kind | null) => void;
-  create: (kind: Kind, area: string, note: string) => Promise<string | null>;
+  draft: Draft | null;
+  openComposer: (draft: Draft | null) => void;
+  create: (req: NewReq) => Promise<string | null>;
   accept: (id: string) => Promise<string | null>;
   complete: (id: string) => Promise<string | null>;
   /** Close the popup. The request stays open in Quests near you. */
@@ -19,17 +20,12 @@ type Ctx = {
 
 const Live = createContext<Ctx | null>(null);
 
-async function call(url: string, method: string, body: unknown) {
-  const res = await fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  return res.ok ? null : (await res.text()) || "Something went wrong";
-}
-
 export function RequestsProvider({ children }: { children: ReactNode }) {
   const me = useSession();
   const popups = useCan("request:accept");
   const [byId, setById] = useState<Record<string, Req>>({});
   const [incoming, setIncoming] = useState<string[]>([]);
-  const [composer, openComposer] = useState<Kind | null>(null);
+  const [draft, openComposer] = useState<Draft | null>(null);
 
   useEffect(() => {
     const src = new EventSource("/api/requests/stream");
@@ -49,14 +45,14 @@ export function RequestsProvider({ children }: { children: ReactNode }) {
     return {
       items,
       incoming: incoming.map((id) => byId[id]).filter(Boolean),
-      composer,
+      draft,
       openComposer,
       dismiss,
-      create: (kind, area, note) => call("/api/requests", "POST", { kind, area, note }),
+      create: (req) => call("/api/requests", "POST", req),
       accept: (id) => call(`/api/requests/${id}`, "PATCH", { action: "accept" }),
       complete: (id) => call(`/api/requests/${id}`, "PATCH", { action: "complete" }),
     };
-  }, [byId, incoming, composer, dismiss]);
+  }, [byId, incoming, draft, dismiss]);
 
   return <Live value={value}>{children}</Live>;
 }

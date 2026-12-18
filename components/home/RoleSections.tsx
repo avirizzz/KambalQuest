@@ -10,6 +10,8 @@ export function RoleSections() {
   const quests = useCan("quest:view");
   const sends = useCan("request:create");
   const reports = useCan("spot:report");
+  const gives = useCan("donation:create");
+  const behalf = useCan("request:behalf");
   return (
     <>
       {quests && (
@@ -17,7 +19,7 @@ export function RoleSections() {
           <Feed />
         </Section>
       )}
-      {(sends || reports) && (
+      {(sends || reports || gives || behalf) && (
         <Section title="Your requests">
           <MyRequests />
         </Section>

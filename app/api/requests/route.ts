@@ -2,8 +2,7 @@ import { can } from "@/lib/auth/roles";
 import { getSession } from "@/lib/auth/session";
 import { canSee } from "@/lib/requests/rules";
 import { create, list } from "@/lib/requests/store";
-
-const need = { blanket: "request:create", spot: "spot:report" } as const;
+import type { NewReq } from "@/lib/requests/types";
 
 export async function GET() {
   const user = await getSession();
@@ -15,11 +14,15 @@ export async function POST(req: Request) {
   const user = await getSession();
   if (!user) return new Response("Sign in first", { status: 401 });
 
-  const body = await req.json().catch(() => ({}));
-  const perm = need[body.kind as keyof typeof need];
-  if (!perm) return new Response("Unknown kind", { status: 400 });
-  if (!can(user.role, perm)) return new Response("Your role cannot do this", { status: 403 });
+  const body: NewReq = await req.json().catch(() => ({}));
+  const allowed =
+    body.kind === "need" ? can(user.role, body.behalf ? "request:behalf" : "request:create")
+    : body.kind === "spot" ? can(user.role, "spot:report")
+    : body.kind === "donation" ? can(user.role, "donation:create")
+    : null;
+  if (allowed === null) return new Response("Unknown kind", { status: 400 });
+  if (!allowed) return new Response("Your role cannot do this", { status: 403 });
 
-  const item = create(body.kind, String(body.area), typeof body.note === "string" ? body.note : undefined, user);
-  return item ? Response.json(item, { status: 201 }) : new Response("Unknown area", { status: 400 });
+  const made = create(body, user);
+  return typeof made === "string" ? new Response(made, { status: 400 }) : Response.json(made, { status: 201 });
 }

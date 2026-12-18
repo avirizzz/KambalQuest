@@ -1,71 +1,58 @@
 import {
-  BellRing, Boxes, Camera, ClipboardList, Eye, Footprints, Gift, HandHeart, MapPin,
-  MessageCircle, Navigation, PackageCheck, Phone, Radar, Route, Share2, Shirt, Snowflake,
-  Users, type LucideIcon,
+  BellRing, Boxes, Eye, Gift, HandHeart, HeartHandshake, MapPin, MessageCircle, Navigation,
+  PackageCheck, Phone, Radar, Route, Share2, Snowflake, UserPlus, Users, type LucideIcon,
 } from "lucide-react";
 
 import type { Perm, RoleId } from "./auth/roles";
-import type { Kind } from "./requests/types";
+import type { Draft } from "./requests/types";
 
 export type { RoleId };
-/** `kind` opens the request composer, `href` navigates, `perm` gates who sees it. */
-type Action = { label: string; icon: LucideIcon; perm: Perm; kind?: Kind; href?: string };
+/**
+ * `open` opens the composer, `href` navigates, `go` runs a quest action.
+ * `needsQuest` hides it until the user has accepted a quest. `perm` gates who sees it.
+ */
+export type Action = {
+  label: string; icon: LucideIcon; perm: Perm;
+  open?: Draft; href?: string; go?: "navigate" | "complete" | "share"; needsQuest?: boolean;
+};
 export type Role = { id: RoleId; label: string; line: string; blurb: string; icon: LucideIcon; actions: Action[] };
 
 export const roles: Role[] = [
   {
-    id: "spotter", label: "Spotter", icon: Eye,
-    line: "Report a sleeping spot.",
-    blurb: "Find people sleeping out in the cold and report the spot.",
+    id: "seeker", label: "Seeker", icon: Phone,
+    line: "Say what you need. No sign-up.",
+    blurb: "Need warmth tonight? Tell us what and where. A helper comes to you.",
     actions: [
-      { label: "Report a spot", icon: MapPin, perm: "spot:report", kind: "spot" },
-      { label: "Add a photo", icon: Camera, perm: "spot:report" },
-      { label: "Share alert", icon: Share2, perm: "spot:report" },
-      { label: "Verify a spot", icon: Eye, perm: "spot:verify" },
+      { label: "I need…", icon: Snowflake, perm: "request:create", open: { kind: "need" } },
+      { label: "Call a helper", icon: MessageCircle, perm: "message:send", open: { kind: "message" } },
     ],
   },
   {
-    id: "volunteer", label: "Volunteer", icon: Footprints,
-    line: "Take a route before midnight.",
-    blurb: "Pick up a route and deliver blankets before midnight.",
+    id: "volunteer", label: "Volunteer", icon: HeartHandshake,
+    line: "Deliver, spot, donate or join a drive.",
+    blurb: "Deliver, report spots, donate or join a drive. Switch any night. Work alone or with an NGO.",
     actions: [
-      { label: "Tonight's route", icon: Route, perm: "quest:view", href: "/quests" },
-      { label: "Claim a quest", icon: PackageCheck, perm: "request:accept", href: "/quests" },
-      { label: "Navigate", icon: Navigation, perm: "request:accept" },
-      { label: "Mark delivered", icon: ClipboardList, perm: "request:complete", href: "/quests" },
-    ],
-  },
-  {
-    id: "donor", label: "Donor", icon: HandHeart,
-    line: "Give blankets. We place them.",
-    blurb: "Give blankets and jackets. We find who needs them most.",
-    actions: [
-      { label: "Donate a blanket", icon: Gift, perm: "donation:create" },
-      { label: "Jacket swap", icon: Shirt, perm: "donation:create" },
+      { label: "Quests near you", icon: Route, perm: "quest:view", href: "/quests" },
+      { label: "Navigate", icon: Navigation, perm: "request:accept", go: "navigate", needsQuest: true },
+      { label: "Mark delivered", icon: PackageCheck, perm: "request:complete", go: "complete", needsQuest: true },
+      { label: "Report a spot", icon: Eye, perm: "spot:report", open: { kind: "spot" } },
+      { label: "Verify a spot", icon: Eye, perm: "spot:verify", href: "/quests" },
+      { label: "Share alert", icon: Share2, perm: "spot:report", go: "share" },
+      { label: "Donate…", icon: Gift, perm: "donation:create", open: { kind: "donation" } },
       { label: "Drop-off points", icon: MapPin, perm: "map:view", href: "/map" },
-      { label: "My impact", icon: Snowflake, perm: "donation:create" },
+      { label: "Join a drive", icon: HandHeart, perm: "activity:join", href: "/alerts" },
+      { label: "Raise for a seeker", icon: UserPlus, perm: "request:behalf", open: { kind: "need", behalf: true } },
     ],
   },
   {
     id: "coordinator", label: "Coordinator", icon: Radar,
-    line: "Run stock, routes, priorities.",
-    blurb: "Run the night: stock, routes and live priorities for your zone.",
+    line: "Run the night: people, stock, drives.",
+    blurb: "Track active jobs and recent spots, manage stock and post drives for your NGO.",
     actions: [
-      { label: "Run tonight", icon: Radar, perm: "quest:view", href: "/quests" },
-      { label: "Stock levels", icon: Boxes, perm: "stock:manage" },
-      { label: "Volunteers", icon: Users, perm: "stock:manage" },
-      { label: "Send alert", icon: BellRing, perm: "alert:send" },
-    ],
-  },
-  {
-    id: "seeker", label: "Seeker", icon: Phone,
-    line: "Share where you are. No sign-up.",
-    blurb: "Need warmth tonight? Tell us where you are. No sign-up needed.",
-    actions: [
-      { label: "I need a blanket", icon: Snowflake, perm: "request:create", kind: "blanket" },
-      { label: "Nearest shelter", icon: MapPin, perm: "request:create" },
-      { label: "Call a helper", icon: Phone, perm: "request:create" },
-      { label: "Message us", icon: MessageCircle, perm: "request:create" },
+      { label: "Run tonight", icon: Radar, perm: "tonight:view", href: "/tonight" },
+      { label: "Stock levels", icon: Boxes, perm: "stock:manage", href: "/stock" },
+      { label: "Post an alert", icon: BellRing, perm: "alert:send", href: "/alerts" },
+      { label: "Raise for a seeker", icon: Users, perm: "request:behalf", open: { kind: "need", behalf: true } },
     ],
   },
 ];

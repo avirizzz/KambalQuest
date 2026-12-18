@@ -4,5 +4,8 @@ import type { Perm } from "./roles";
 export const routePerms: Record<string, Perm> = {
   "/map": "map:view",
   "/quests": "quest:view",
+  "/alerts": "alert:view",
+  "/tonight": "tonight:view",
+  "/stock": "stock:manage",
 };
 

@@ -15,5 +15,5 @@ export async function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
-// Matcher must be static. Keep in step with appRoutes in lib/auth/routes.ts.
-export const config = { matcher: ["/home", "/map", "/quests", "/alerts", "/me", "/signin"] };
+// Matcher must be static. List every app route here.
+export const config = { matcher: ["/home", "/map", "/quests", "/alerts", "/tonight", "/stock", "/me", "/signin"] };
