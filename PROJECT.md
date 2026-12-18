@@ -75,19 +75,22 @@ Utilities: `label` (mono caption), `cta` (square button), `ghost` (underlined te
 
 Rules: no rounded buttons, no gradients, no glass, no card shadows. Film grain overlay on body. Reduced motion switches animations off. Animate transforms and opacity only.
 
-Layout rule: phone gets a bottom tab bar with a centre square gold Report button; desktop (`lg`) gets a left sidebar and a multi-pane dashboard. Landing switches layout at `md`.
+Layout rule: phone gets a bottom Dock (hexagon centre button that opens an action sheet, a gold hex that slides to the active tab, hides on scroll down, live badge on Quests); desktop (`lg`) gets a left sidebar and a multi-pane dashboard. Landing switches layout at `md`. Utility `hex` (clip-path hexagon) is used instead of rounded shapes.
 
 ## 5. Repo layout
 
-- `app/`: routes. `layout.tsx`, `globals.css`, `page.tsx` (landing), `home/` (layout and page; phone and desktop variants swap with `lg:`).
-- `components/ui/`: LinkButton, Logo.
-- `components/landing/`: Smooth (Lenis plus section colour tweens), Cursor, Nav, Hero, LiveNow, Statement, Story plus `useStoryMap` (MapLibre scroll story), Marquee, Hood, Facts, Roles, Dawn, Footer, Magnetic, Rise.
-- `components/live/`: ConditionsCard (live weather card).
-- `components/home/`: RoleProvider, RoleSwitch, RoleBadge, NavItem, Sidebar, TabBar, TopBar, Section, Actions, Feed, Impact, Zones, NeedMap (SVG hex heatmap), MobileHome, DesktopHome.
-- `lib/`: `need.ts` (wind chill, H3 hex grid, need score), `weather.ts` (SWR hooks `useConditions` with feels-like, `useHexes`), `nav.ts`, `data.ts` (roles, steps, hood, facts, quests, impact, zone names), `story.ts` (landing map data: spots, hexes, route, camera and phase curves), `gsap.ts` (plugin registration, `calm()` reduced-motion check).
+- `app/`: `layout.tsx`, `globals.css`, `page.tsx` (landing), `signin/` (demo sign-in), `(app)/` route group (`layout.tsx` = session shell, `home/`, `map/`, `quests/`, `me/`), `api/auth/{signin,signout}`, `api/requests` (GET, POST), `api/requests/[id]` (PATCH accept or complete), `api/requests/stream` (SSE).
+- `proxy.ts`: verifies the session cookie, redirects signed-out users to `/signin`, blocks routes the role lacks a permission for. The `matcher` must be a static array literal and kept in step with the routes.
+- `components/ui/`: LinkButton, Logo. `components/landing/`: Smooth, Cursor, Nav, Hero, LiveNow, Statement, Story plus `useStoryMap`, Marquee, Hood, Facts, Roles, Dawn, Footer, Magnetic, Rise.
+- `components/nav/`: Dock (phone), `useTabs` (permission-filtered tabs). `components/session/`: SessionProvider (`useSession`, `useCan`, `<Can>`), Guard (server permission check in Suspense).
+- `components/live/`: ConditionsCard, RequestsProvider (SSE client, popup queue, composer state), RequestPopup (Uber-style accept popup), Composer (new request sheet), LiveMap (MapLibre plus H3 need hexes plus live pins).
+- `components/home/`: Sidebar, NavItem, RoleBadge, TopBar, Section, Actions, Feed (Quests near you), MyRequests (seeker tracker), RoleSections, Impact, Zones, MobileHome, DesktopHome, `useCreateAction`. `components/map/`: MapScreen.
+- `lib/auth/`: `roles.ts` (roles, `Perm`, `can`), `users.ts` (demo users), `token.ts` (HMAC-SHA256 signed cookie `kq_session`), `session.ts` (`getSession`, `requireSession`, `requirePerm`), `routes.ts` (route to permission map).
+- `lib/requests/`: `types.ts`, `rules.ts` (`canSee`), `store.ts` (in-memory store plus subscribe, seeds 4 open requests).
+- `lib/`: `need.ts` (wind chill, H3 hex grid, need score, `needGeo`), `weather.ts` (SWR hooks), `map.ts` (shared MapLibre setup), `geo.ts` (hub distance, ETA), `areas.ts`, `nav.ts`, `data.ts` (roles, actions with `perm`, steps, hood, facts, impact, zone names), `story.ts`, `gsap.ts`, `useNow.ts`.
 - `scripts/copy-maplibre.mjs`: copies the MapLibre worker into `public/maplibre/`.
 - `amplify/`, `solver/`, `sim/`, `data/`: backend, solver, simulation and seed data (mostly empty).
-- Pushed to https://github.com/avirizzz/KambalQuest.git at commit 567c94e (old design). The design A port is NOT committed yet. Do not commit or push unless the user asks.
+- Pushed to https://github.com/avirizzz/KambalQuest.git at commit 567c94e (old design). Local commit `63dc846` (design style update) is not pushed; RBAC and live requests work is uncommitted. Do not commit or push unless the user asks.
 
 ## 6. Current state
 
@@ -98,9 +101,23 @@ Done:
 - Verified 2026-12-18 after the port: `tsc` clean, `npm run build` passes, lint has 0 errors, landing and `/home` checked at about 1280 px and 375 px in the in-app browser with no console errors and no horizontal overflow. Fixed a hydration mismatch in `NeedMap` (use constant `transformBox: fill-box`, never computed pixel strings) and a grid overflow in `MobileHome` (`grid-cols-1`).
 - Scaffold SVGs removed from `public/`.
 
-Known gaps: the in-app browser viewport emulation misreports width; test responsive layout with an iframe of fixed width. Home is built, but the tabs Map, Quests, Alerts and Me are "soon" with no routes. Report button has no action yet. Home still uses static quests and impact numbers from `lib/data.ts`.
+Done (2026-12-18, app pass):
+- Role based access control: signed cookie session, permission matrix (`lib/auth/roles.ts`), enforcement in `proxy.ts`, pages (`requirePerm`/`Guard`) and route handlers (`getSession` plus `can`), and permission-filtered UI. Replaces the old "Playing as" switch. Verified with curl: signed-out redirects, tampered cookie rejected, seeker gets 403 on accept and on spot reports, seeker cannot see other users' requests.
+- Real-time requests: new request creates a live event over SSE; volunteers (`request:accept`) get an Uber/Rapido-style popup with 20 s countdown, Accept or Skip. Skip or timeout demotes the request into the "Quests near you" feed. The creator sees status live (Sent, Accepted by X, Delivered).
+- Phone Dock with hexagon centre button, sliding gold hex, hide on scroll, live badge.
+- Real MapLibre map with H3 need hexes and live request pins on `/home` and `/map`.
+- Static quests list removed (user: not scalable, will change later); the store seeds 4 open requests instead.
+- Checks: `tsc`, lint and `next build` pass. Browser checked at 375 px and 1280 px as volunteer; seeker flow checked via curl.
 
-Not started: every backend piece (Amplify, solver, pipeline), report flow, quests logic, under-the-hood panel, README and writeup.
+Known gaps:
+- Sign-in is demo only (pick an identity, no password). Stand-in for Cognito groups; `SessionUser` shape is the same.
+- Request store is in memory on `globalThis` and SSE works on a single Node process only. Replace with DynamoDB plus AppSync.
+- Volunteer distance is measured from a fixed hub (Connaught Place), not real geolocation.
+- Alerts tab is still "soon". Impact numbers are still static.
+- Spotter, donor and coordinator views are not yet checked in the browser.
+- Quests model (claiming, routing, GPS completion) is deferred.
+
+Not started: every backend piece (Amplify, solver, pipeline), quests logic, under-the-hood panel, README and writeup.
 
 ## 7. Next steps
 
@@ -109,7 +126,7 @@ Next (today is Dec 18, so backend is behind the original plan):
 2. Solver in `solver/`: need score and LP (scipy linprog HiGHS, shadow prices) as plain Python first, tested locally; then container Lambda.
 3. Step Functions pipeline plus EventBridge Scheduler and "Run tonight" button.
 4. CVRP and quests, claim and handover.
-5. Frontend: Map tab with MapLibre and Amazon Location, Quests tab, report flow, under-the-hood panel.
+5. Frontend: swap demo auth for Cognito, swap the in-memory store for DynamoDB plus AppSync, Amazon Location map, under-the-hood panel.
 
 Hackathon build order (original plan):
 - Dec 17: Amplify project, auth groups, schema, seed data, need score and LP in Python, hex heatmap.

@@ -19,6 +19,30 @@ const rand = (id: string, salt: number) => {
   return ((h >>> 0) % 10000) / 10000;
 };
 
+const needOf = (id: string, env: Env) => {
+  const pop = 0.15 + 0.85 * rand(id, 1) ** 2;
+  return pop * (clamp((15 - env.chill) / 20) * 0.5 + clamp(env.aqi / 400) * 0.2 + env.fog * 0.1 + rand(id, 2) * 0.2);
+};
+
+/** Same need score as buildHexes, as GeoJSON for the real map. `heat` is 0..1 against the hottest hex. */
+export function needGeo(env: Env, rings = 12) {
+  const cells = gridDisk(latLngToCell(CENTER.lat, CENTER.lng, 8), rings);
+  const needs = cells.map((id) => needOf(id, env));
+  const peak = Math.max(...needs);
+  return {
+    type: "FeatureCollection" as const,
+    features: cells.map((id, i) => {
+      const ring = cellToBoundary(id, true);
+      ring.push(ring[0]);
+      return {
+        type: "Feature" as const,
+        properties: { heat: +(needs[i] / peak).toFixed(2) },
+        geometry: { type: "Polygon" as const, coordinates: [ring] },
+      };
+    }),
+  };
+}
+
 export function buildHexes(env: Env, rings = 5, size = 300): Hex[] {
   const cells = gridDisk(latLngToCell(CENTER.lat, CENTER.lng, 8), rings);
   const k = Math.cos((CENTER.lat * Math.PI) / 180);
@@ -32,12 +56,9 @@ export function buildHexes(env: Env, rings = 5, size = 300): Hex[] {
 
   const rows = cells.map((id, i) => {
     const pts = shapes[i].map(place);
-    const pop = 0.15 + 0.85 * rand(id, 1) ** 2;
-    const need =
-      pop * (clamp((15 - env.chill) / 20) * 0.5 + clamp(env.aqi / 400) * 0.2 + env.fog * 0.1 + rand(id, 2) * 0.2);
     return {
       id,
-      need,
+      need: needOf(id, env),
       path: `M${pts.map((p) => p.map((n) => n.toFixed(1)).join(",")).join("L")}Z`,
       cx: pts.reduce((s, p) => s + p[0], 0) / pts.length,
       cy: pts.reduce((s, p) => s + p[1], 0) / pts.length,

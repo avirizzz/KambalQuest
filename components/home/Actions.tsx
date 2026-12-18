@@ -1,16 +1,24 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import clsx from "clsx";
-import { useRole } from "./RoleProvider";
+import { useLive } from "@/components/live/RequestsProvider";
+import { useSession } from "@/components/session/SessionProvider";
+import { useActions } from "./useCreateAction";
 
 export function Actions({ className }: { className?: string }) {
-  const { role } = useRole();
+  const { role } = useSession();
+  const actions = useActions();
+  const { openComposer } = useLive();
+  const router = useRouter();
+
   return (
     <div className={clsx("grid grid-cols-2 gap-px bg-fg/15", className)}>
-      {role.actions.map(({ label, icon: Icon }, i) => (
+      {actions.map(({ label, icon: Icon, kind, href }, i) => (
         <motion.button
-          key={`${role.id}-${label}`}
+          key={`${role}-${label}`}
+          onClick={() => (kind ? openComposer(kind) : href && router.push(href))}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.05 }}

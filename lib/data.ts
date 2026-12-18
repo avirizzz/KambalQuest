@@ -4,8 +4,12 @@ import {
   Users, type LucideIcon,
 } from "lucide-react";
 
-export type RoleId = "spotter" | "volunteer" | "donor" | "coordinator" | "seeker";
-type Action = { label: string; icon: LucideIcon };
+import type { Perm, RoleId } from "./auth/roles";
+import type { Kind } from "./requests/types";
+
+export type { RoleId };
+/** `kind` opens the request composer, `href` navigates, `perm` gates who sees it. */
+type Action = { label: string; icon: LucideIcon; perm: Perm; kind?: Kind; href?: string };
 export type Role = { id: RoleId; label: string; line: string; blurb: string; icon: LucideIcon; actions: Action[] };
 
 export const roles: Role[] = [
@@ -14,10 +18,10 @@ export const roles: Role[] = [
     line: "Report a sleeping spot.",
     blurb: "Find people sleeping out in the cold and report the spot.",
     actions: [
-      { label: "Report a spot", icon: MapPin },
-      { label: "Add a photo", icon: Camera },
-      { label: "Share alert", icon: Share2 },
-      { label: "Verify a spot", icon: Eye },
+      { label: "Report a spot", icon: MapPin, perm: "spot:report", kind: "spot" },
+      { label: "Add a photo", icon: Camera, perm: "spot:report" },
+      { label: "Share alert", icon: Share2, perm: "spot:report" },
+      { label: "Verify a spot", icon: Eye, perm: "spot:verify" },
     ],
   },
   {
@@ -25,10 +29,10 @@ export const roles: Role[] = [
     line: "Take a route before midnight.",
     blurb: "Pick up a route and deliver blankets before midnight.",
     actions: [
-      { label: "Tonight's route", icon: Route },
-      { label: "Claim a quest", icon: PackageCheck },
-      { label: "Navigate", icon: Navigation },
-      { label: "Mark delivered", icon: ClipboardList },
+      { label: "Tonight's route", icon: Route, perm: "quest:view", href: "/quests" },
+      { label: "Claim a quest", icon: PackageCheck, perm: "request:accept", href: "/quests" },
+      { label: "Navigate", icon: Navigation, perm: "request:accept" },
+      { label: "Mark delivered", icon: ClipboardList, perm: "request:complete", href: "/quests" },
     ],
   },
   {
@@ -36,10 +40,10 @@ export const roles: Role[] = [
     line: "Give blankets. We place them.",
     blurb: "Give blankets and jackets. We find who needs them most.",
     actions: [
-      { label: "Donate a blanket", icon: Gift },
-      { label: "Jacket swap", icon: Shirt },
-      { label: "Drop-off points", icon: MapPin },
-      { label: "My impact", icon: Snowflake },
+      { label: "Donate a blanket", icon: Gift, perm: "donation:create" },
+      { label: "Jacket swap", icon: Shirt, perm: "donation:create" },
+      { label: "Drop-off points", icon: MapPin, perm: "map:view", href: "/map" },
+      { label: "My impact", icon: Snowflake, perm: "donation:create" },
     ],
   },
   {
@@ -47,10 +51,10 @@ export const roles: Role[] = [
     line: "Run stock, routes, priorities.",
     blurb: "Run the night: stock, routes and live priorities for your zone.",
     actions: [
-      { label: "Run tonight", icon: Radar },
-      { label: "Stock levels", icon: Boxes },
-      { label: "Volunteers", icon: Users },
-      { label: "Send alert", icon: BellRing },
+      { label: "Run tonight", icon: Radar, perm: "quest:view", href: "/quests" },
+      { label: "Stock levels", icon: Boxes, perm: "stock:manage" },
+      { label: "Volunteers", icon: Users, perm: "stock:manage" },
+      { label: "Send alert", icon: BellRing, perm: "alert:send" },
     ],
   },
   {
@@ -58,10 +62,10 @@ export const roles: Role[] = [
     line: "Share where you are. No sign-up.",
     blurb: "Need warmth tonight? Tell us where you are. No sign-up needed.",
     actions: [
-      { label: "I need a blanket", icon: Snowflake },
-      { label: "Nearest shelter", icon: MapPin },
-      { label: "Call a helper", icon: Phone },
-      { label: "Message us", icon: MessageCircle },
+      { label: "I need a blanket", icon: Snowflake, perm: "request:create", kind: "blanket" },
+      { label: "Nearest shelter", icon: MapPin, perm: "request:create" },
+      { label: "Call a helper", icon: Phone, perm: "request:create" },
+      { label: "Message us", icon: MessageCircle, perm: "request:create" },
     ],
   },
 ];
@@ -84,13 +88,6 @@ export const facts = [
   { to: 40, label: "seeded sleeping spots" },
   { to: 8, label: "H3 resolution · ~0.7 km² per hex" },
   { to: 75, label: "metres to unlock a quest" },
-];
-
-export const quests = [
-  { id: "q1", title: "Drop 12 blankets", where: "Nizamuddin Bridge", dist: "1.2 km" },
-  { id: "q2", title: "Verify a sleeping spot", where: "Kashmere Gate ISBT", dist: "2.4 km" },
-  { id: "q3", title: "Jacket swap pickup", where: "Hauz Khas", dist: "3.1 km" },
-  { id: "q4", title: "Warm tea run", where: "Sarai Kale Khan", dist: "4.0 km" },
 ];
 
 export const impact = [

@@ -1,30 +1,7 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import type { GeoJSONSource, Map as MapLibre } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { createMap } from "@/lib/map";
 import { cameraAt, hexes, phasesAt, pins, routeLine } from "@/lib/story";
-
-const STYLE = "https://tiles.openfreemap.org/styles/positron";
-const water = /water/;
-type PaintKey = Parameters<MapLibre["setPaintProperty"]>[1];
-
-/** Recolour the stock light basemap to the night palette. */
-function darken(map: MapLibre) {
-  map.getStyle().layers.forEach((l) => {
-    const set = (prop: PaintKey, value: string) => {
-      try {
-        map.setPaintProperty(l.id, prop, value);
-      } catch {}
-    };
-    if (/shield/.test(l.id)) map.setLayoutProperty(l.id, "visibility", "none");
-    if (l.type === "background") set("background-color", "#0a1128");
-    if (l.type === "fill") set("fill-color", water.test(l.id) ? "#050913" : "#0f1833");
-    if (l.type === "line") set("line-color", water.test(l.id) ? "#050913" : "#1f2c52");
-    if (l.type === "symbol") {
-      set("text-color", "#7f8ea8");
-      set("text-halo-color", "#070b18");
-    }
-  });
-}
 
 function addLayers(map: MapLibre) {
   const firstLabel = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
@@ -94,18 +71,14 @@ export function useStoryMap(el: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     let gone = false;
     let instance: MapLibre | undefined;
-    import("maplibre-gl").then(({ Map, setWorkerUrl }) => {
-      if (gone || !el.current) return;
-      setWorkerUrl(`${location.origin}/maplibre/maplibre-gl-worker.mjs`);
-      instance = new Map({ container: el.current, style: STYLE, interactive: false, attributionControl: { compact: true }, ...cameraAt(last.current) });
-      map.current = instance;
-      instance.on("load", () => {
-        if (!instance) return;
-        darken(instance);
-        addLayers(instance);
-        ready.current = true;
-        paint(last.current);
-      });
+    if (!el.current) return;
+    createMap(el.current, { interactive: false, ...cameraAt(last.current) }).then((m) => {
+      if (gone) return m.remove();
+      instance = m;
+      map.current = m;
+      addLayers(m);
+      ready.current = true;
+      paint(last.current);
     });
     return () => {
       gone = true;

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import useSWR from "swr";
-import { buildHexes, clamp, windChill } from "./need";
+import { buildHexes, clamp, needGeo, windChill } from "./need";
 
 const [lat, lon] = [28.6139, 77.209];
 const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,apparent_temperature,visibility&timezone=Asia%2FKolkata`;
@@ -35,4 +35,9 @@ export function useConditions() {
 export function useHexes() {
   const { chill, aqi, fog } = useConditions();
   return useMemo(() => buildHexes({ chill, aqi, fog }), [chill, aqi, fog]);
+}
+
+export function useNeedGeo() {
+  const { chill, aqi, fog } = useConditions();
+  return useMemo(() => needGeo({ chill, aqi, fog }), [chill, aqi, fog]);
 }
