@@ -16,18 +16,17 @@ export function NavItem({ id, variant }: Props) {
   const active = path === tab.href;
   const side = variant === "side";
   const cls = clsx(
-    "flex items-center transition-colors",
-    side
-      ? "gap-3 rounded-xl px-4 py-3 text-sm font-semibold"
-      : "flex-col gap-0.5 px-3 py-1.5 text-[11px] font-semibold",
-    active ? (side ? "edge bg-amber" : "text-ink") : "text-slate",
+    "flex items-center transition-colors duration-300 ease-snap",
+    side ? "label gap-3 px-4 py-3.5" : "label flex-col gap-1 px-3 py-2 text-[10px]",
+    active ? (side ? "bg-gold text-night" : "text-gold") : "text-mute",
     !tab.live && "opacity-50",
+    tab.live && !active && "hover:text-fg",
   );
   const body = (
     <>
-      <Icon className={side ? "size-5" : "size-6"} strokeWidth={active ? 2.5 : 2} />
+      <Icon className={side ? "size-4.5" : "size-5.5"} strokeWidth={active ? 2.2 : 1.7} />
       <span>{tab.label}</span>
-      {!tab.live && side && <span className="ml-auto text-[10px] uppercase">soon</span>}
+      {!tab.live && side && <span className="ml-auto text-[10px]">soon</span>}
     </>
   );
 

@@ -2,11 +2,11 @@ import { impact } from "@/lib/data";
 
 export function Impact() {
   return (
-    <dl className="glass grid grid-cols-3 divide-x divide-ink/15 p-4 text-center">
+    <dl className="grid grid-cols-3 gap-4">
       {impact.map((i) => (
-        <div key={i.label} className="px-2">
-          <dd className="font-display text-2xl font-bold">{i.value}</dd>
-          <dt className="text-xs text-slate">{i.label}</dt>
+        <div key={i.label}>
+          <dd className="font-display text-6xl leading-none tracking-tight text-gold">{i.value}</dd>
+          <dt className="label mt-2 text-mute">{i.label}</dt>
         </div>
       ))}
     </dl>

@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Instrument_Serif, JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({ variable: "--f-display", subsets: ["latin"] });
-const body = DM_Sans({ variable: "--f-body", subsets: ["latin"] });
+const serif = Instrument_Serif({ variable: "--f-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
+const sans = Schibsted_Grotesk({ variable: "--f-sans", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--f-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f8f4ee",
+  themeColor: "#070b18",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable} antialiased`}>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable} antialiased`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

@@ -2,7 +2,7 @@
 
 Single source of truth for this repo. Read this file first in every session. Update it after every edit that changes goals, stack, structure or status. Do not reload old chat transcripts; if something is missing here, ask the user or read the code.
 
-Last updated: 2026-12-18 (home screen verified).
+Last updated: 2026-12-18 (design A approved and ported to the app: landing, story map, /home).
 
 ## 1. Goals
 
@@ -23,7 +23,7 @@ Constraints from the user:
 - The kite idea and the shaadi seating idea are dropped.
 - Code style: short code, human variable names, only necessary short comments, many small files, use libraries where they fit.
 - Mobile first, responsive on phones and tablets, with a separate layout for desktop and phone.
-- Design language: ethereal with light neobrutalism and minimalism.
+- Design language: prototype A ("Night shift", dark navy and gold) APPROVED by the user on 2026-12-18 and ported to the real app the same day. The old neobrutalism look was rejected. Hero is an image-clipped "Kambal" wordmark with live temperature, wind and feels-like; all buttons square; short copy; pinned scroll story over a real map. Prototypes stay in `public/design/` (a-night-shift.html is the reference, b-warm-paper.html only supplied the wordmark idea).
 
 ## 2. Product design
 
@@ -53,9 +53,9 @@ Cut order if time runs short: Rekognition verify, Jacket Swap, agents, CVRP to g
 Frontend:
 - Next.js 16.5.3 App Router (breaking changes versus older versions; read `node_modules/next/dist/docs/` before using an API). `next.config.ts` enables `cacheComponents` and `partialPrefetching`.
 - React 19.3.1, TypeScript, Tailwind CSS 4.3.3 (CSS-first config in `app/globals.css`).
-- Libraries: `motion`, `lucide-react` (v1 names, e.g. `House`), `clsx`, `swr`, `h3-js`, `maplibre-gl`, `aws-amplify`, `@aws-amplify/ui-react`.
-- Fonts via `next/font/google`: Bricolage Grotesque (display), DM Sans (body), JetBrains Mono (mono).
-- Map: Amazon Location Service Maps v2 in `ap-south-1`, style `Standard`, browser API key restricted by referer.
+- Libraries: `gsap` (ScrollTrigger), `lenis` (smooth scroll), `motion`, `lucide-react` (v1 names, e.g. `House`), `clsx`, `swr`, `h3-js`, `maplibre-gl`, `aws-amplify`, `@aws-amplify/ui-react`.
+- Fonts via `next/font/google`: Instrument Serif (display), Schibsted Grotesk (body), JetBrains Mono (labels).
+- Map: landing story uses keyless OpenFreeMap vector tiles through MapLibre, recoloured navy in code. The worker file is copied to `public/maplibre/` by `scripts/copy-maplibre.mjs` (runs on `predev` and `prebuild`; folder is gitignored) because Turbopack breaks MapLibre's own worker URL. Production map for the app is still planned as Amazon Location Maps v2 in `ap-south-1`, browser key restricted by referer.
 
 Backend (planned): Amplify Gen 2 (auth, data), Lambda (Python container for solver), Step Functions, EventBridge Scheduler, DynamoDB streams, AppSync, Bedrock (blocked, see open items), Rekognition, Web Push with VAPID.
 
@@ -67,33 +67,35 @@ Secrets: all in `.env` (gitignored), names listed in `.env.example`. Never put k
 
 ## 4. Design system
 
-Palette (tokens in `app/globals.css`): mist `#f8f4ee` (background), haze `#ece5da`, ink `#1f2530` (text and borders), slate `#5b6573` (muted text), amber `#f2994a` (primary accent), sage `#a9bfa9`, moss `#5f8f6b` (live/ok), sky `#c5d5e0`, rose `#eab3a3`, flame `#e0673f` (high need).
+Palette (tokens in `app/globals.css`, `@theme inline`): night `#070b18` (page), deep `#0a1128`, fg `#e6eef5`, mute `#7f8ea8`, gold `#ffb629` (accent, CTAs), flame `#ff5a36` (high need), cream `#f2e7d3` (dawn section). `--bg` and `--fg` live on `<html>`; GSAP tweens them per section through `data-bg` and `data-fg` (story `#0b1330`, hood and roles `#150e12`, dawn cream with dark text). `bg-page`, `text-fg`, `border-fg/15` work with opacity.
 
-Utilities: `edge` (1.5px ink border), `pop` (small 3px offset shadow), `press` (hover/active motion), `glass` (frosted white card), `no-bar` (hide scrollbar).
+Type: Instrument Serif for headings (italic for taglines), Schibsted Grotesk for body, JetBrains Mono uppercase with wide tracking for labels.
 
-Backgrounds in `public/images/` (Pexels, free license): `hero-fog.jpg` (landing hero), `sunrise.jpg` (landing CTA), `avenue.jpg` (app background).
+Utilities: `label` (mono caption), `cta` (square button), `ghost` (underlined text link), `wordmark` (image-clipped hero text), `no-bar` (hide scrollbar). One easing, `ease-snap` = `cubic-bezier(.76,0,.24,1)`.
 
-Layout rule: phone gets a bottom tab bar with a centre Report button; desktop (`lg`) gets a left sidebar and a multi-pane dashboard.
+Rules: no rounded buttons, no gradients, no glass, no card shadows. Film grain overlay on body. Reduced motion switches animations off. Animate transforms and opacity only.
+
+Layout rule: phone gets a bottom tab bar with a centre square gold Report button; desktop (`lg`) gets a left sidebar and a multi-pane dashboard. Landing switches layout at `md`.
 
 ## 5. Repo layout
 
 - `app/`: routes. `layout.tsx`, `globals.css`, `page.tsx` (landing), `home/` (layout and page; phone and desktop variants swap with `lg:`).
-- `components/ui/`: Backdrop, Heading, LinkButton, Logo, Reveal.
-- `components/landing/`: Nav, Hero, Steps, RoleCards, Hood, Cta, Footer.
+- `components/ui/`: LinkButton, Logo.
+- `components/landing/`: Smooth (Lenis plus section colour tweens), Cursor, Nav, Hero, LiveNow, Statement, Story plus `useStoryMap` (MapLibre scroll story), Marquee, Hood, Facts, Roles, Dawn, Footer, Magnetic, Rise.
 - `components/live/`: ConditionsCard (live weather card).
-- `components/home/`: RoleProvider, RoleSwitch, RoleBadge, NavItem, Sidebar, TabBar, TopBar, Section, Actions, Feed, Impact, Zones, NeedMap, MobileHome, DesktopHome.
-- `lib/`: `need.ts` (wind chill, H3 hex grid and need score), `weather.ts` (SWR hooks `useConditions`, `useHexes`), `nav.ts` (tab list), `data.ts` (roles, steps, quests, impact, zone names, chips).
+- `components/home/`: RoleProvider, RoleSwitch, RoleBadge, NavItem, Sidebar, TabBar, TopBar, Section, Actions, Feed, Impact, Zones, NeedMap (SVG hex heatmap), MobileHome, DesktopHome.
+- `lib/`: `need.ts` (wind chill, H3 hex grid, need score), `weather.ts` (SWR hooks `useConditions` with feels-like, `useHexes`), `nav.ts`, `data.ts` (roles, steps, hood, facts, quests, impact, zone names), `story.ts` (landing map data: spots, hexes, route, camera and phase curves), `gsap.ts` (plugin registration, `calm()` reduced-motion check).
+- `scripts/copy-maplibre.mjs`: copies the MapLibre worker into `public/maplibre/`.
 - `amplify/`, `solver/`, `sim/`, `data/`: backend, solver, simulation and seed data (mostly empty).
-- Not a git repo yet. Do not run `git init`, commit or push unless the user asks.
+- Pushed to https://github.com/avirizzz/KambalQuest.git at commit 567c94e (old design). The design A port is NOT committed yet. Do not commit or push unless the user asks.
 
 ## 6. Current state
 
 Done:
 - Project scaffold, dependencies, AWS profile, Agent Toolkit, `.env` filled (Location key, OpenAQ key, VAPID, Bedrock model id), zero-spend budget alert.
-- Design tokens, fonts, root layout.
-- Landing page (seven sections) and home screen (phone and desktop variants).
+- Design A ported (2026-12-18): tokens, fonts, root layout, landing (hero, statement, MapLibre story, marquee, hood with counters, roles, dawn) and the restyled home screen (phone and desktop variants).
 - Shared lib: need score, hex grid, weather hooks, nav tabs, static content.
-- Verified 2026-12-18: `npx tsc --noEmit` clean, `npm run build` passes (`/`, `/home` static). Home checked at 373, 768 and 1280 px: no horizontal overflow. Fixed a hydration mismatch in `NeedMap` (use constant `transformBox: fill-box`, never computed pixel strings) and a grid overflow in `MobileHome` (`grid-cols-1`).
+- Verified 2026-12-18 after the port: `tsc` clean, `npm run build` passes, lint has 0 errors, landing and `/home` checked at about 1280 px and 375 px in the in-app browser with no console errors and no horizontal overflow. Fixed a hydration mismatch in `NeedMap` (use constant `transformBox: fill-box`, never computed pixel strings) and a grid overflow in `MobileHome` (`grid-cols-1`).
 - Scaffold SVGs removed from `public/`.
 
 Known gaps: the in-app browser viewport emulation misreports width; test responsive layout with an iframe of fixed width. Home is built, but the tabs Map, Quests, Alerts and Me are "soon" with no routes. Report button has no action yet. Home still uses static quests and impact numbers from `lib/data.ts`.

@@ -1,23 +1,19 @@
 import { Bell } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 
-const bell = (
-  <button aria-label="Alerts" className="edge grid size-10 place-items-center rounded-full bg-white/70">
-    <Bell className="size-5" />
-  </button>
-);
-
 export function TopBar() {
   return (
-    <header className="flex items-center justify-between py-4">
+    <header className="mx-auto flex max-w-6xl items-center justify-between px-[5vw] py-5 lg:px-8 lg:py-8">
       <div className="lg:hidden">
         <Logo />
       </div>
       <div className="hidden lg:block">
-        <p className="text-sm text-slate">Delhi NCR</p>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Tonight&apos;s plan</h1>
+        <p className="label text-mute">Delhi NCR</p>
+        <h1 className="mt-1 text-6xl leading-none tracking-tight">Tonight&apos;s plan</h1>
       </div>
-      {bell}
+      <button aria-label="Alerts" className="grid size-11 place-items-center border border-fg/15 transition-colors duration-300 ease-snap hover:border-gold hover:text-gold">
+        <Bell className="size-5" />
+      </button>
     </header>
   );
 }

@@ -3,10 +3,10 @@ import useSWR from "swr";
 import { buildHexes, clamp, windChill } from "./need";
 
 const [lat, lon] = [28.6139, 77.209];
-const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,visibility&timezone=Asia%2FKolkata`;
+const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,apparent_temperature,visibility&timezone=Asia%2FKolkata`;
 const airUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi`;
 
-const sample = { temp: 8.2, wind: 11, vis: 450, aqi: 310 };
+const sample = { temp: 8.2, wind: 11, feels: 6, vis: 450, aqi: 310 };
 const getJson = (url: string) => fetch(url).then((r) => r.json());
 const poll = { refreshInterval: 600_000, revalidateOnFocus: false };
 
@@ -16,6 +16,7 @@ export function useConditions() {
 
   const temp: number = weather?.temperature_2m ?? sample.temp;
   const wind: number = weather?.wind_speed_10m ?? sample.wind;
+  const feels: number = weather?.apparent_temperature ?? sample.feels;
   const vis: number = weather?.visibility ?? sample.vis;
   const aqi: number = air?.us_aqi ?? sample.aqi;
 
@@ -23,6 +24,7 @@ export function useConditions() {
     live: Boolean(weather && air),
     temp,
     wind,
+    feels,
     vis,
     aqi,
     chill: windChill(temp, wind),

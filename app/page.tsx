@@ -1,23 +1,29 @@
-import Nav from "@/components/landing/Nav";
+import Cursor from "@/components/landing/Cursor";
+import Dawn from "@/components/landing/Dawn";
 import Hero from "@/components/landing/Hero";
-import Steps from "@/components/landing/Steps";
-import RoleCards from "@/components/landing/RoleCards";
 import Hood from "@/components/landing/Hood";
-import Cta from "@/components/landing/Cta";
-import Footer from "@/components/landing/Footer";
+import Marquee from "@/components/landing/Marquee";
+import Nav from "@/components/landing/Nav";
+import Roles from "@/components/landing/Roles";
+import Smooth from "@/components/landing/Smooth";
+import Statement from "@/components/landing/Statement";
+import Story from "@/components/landing/Story";
 
 export default function Landing() {
   return (
     <>
+      <Smooth />
+      <Cursor />
       <Nav />
       <main>
         <Hero />
-        <Steps />
-        <RoleCards />
+        <Statement />
+        <Story />
+        <Marquee />
         <Hood />
-        <Cta />
+        <Roles />
+        <Dawn />
       </main>
-      <Footer />
     </>
   );
 }

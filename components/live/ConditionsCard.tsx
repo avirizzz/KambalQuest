@@ -4,29 +4,29 @@ import clsx from "clsx";
 import { useConditions } from "@/lib/weather";
 
 export default function ConditionsCard({ className }: { className?: string }) {
-  const { live, temp, wind, vis, aqi, chill } = useConditions();
+  const { live, temp, wind, vis, aqi, feels } = useConditions();
   const stats = [
-    ["Feels like", `${Math.round(chill)}°`],
+    ["Feels like", `${Math.round(feels)}°`],
     ["Wind", `${Math.round(wind)} km/h`],
     ["AQI", `${Math.round(aqi)}`],
     ["Visibility", vis >= 1000 ? `${(vis / 1000).toFixed(1)} km` : `${Math.round(vis)} m`],
   ];
 
   return (
-    <div className={clsx("glass pop p-5", className)}>
-      <div className="flex items-center justify-between font-mono text-xs uppercase tracking-widest text-slate">
+    <div className={clsx("border border-fg/15 p-5", className)}>
+      <div className="label flex items-center justify-between text-mute">
         <span>Delhi · now</span>
-        <span className="flex items-center gap-1.5">
-          <span className={clsx("size-2 rounded-full", live ? "animate-pulse bg-moss" : "bg-amber")} />
+        <span className="flex items-center gap-2">
+          <i className={clsx("size-1.5 rounded-full bg-gold", live && "animate-pulse")} />
           {live ? "live" : "sample"}
         </span>
       </div>
-      <p className="mt-2 font-display text-6xl font-bold tracking-tight">{Math.round(temp)}°C</p>
-      <dl className="mt-4 grid grid-cols-2 gap-3">
+      <p className="mt-2 font-display text-8xl leading-none tracking-tight">{Math.round(temp)}°C</p>
+      <dl className="mt-5 grid grid-cols-2 gap-px bg-fg/15">
         {stats.map(([label, value]) => (
-          <div key={label} className="rounded-xl bg-white/60 px-3 py-2">
-            <dt className="text-xs text-slate">{label}</dt>
-            <dd className="font-semibold">{value}</dd>
+          <div key={label} className="bg-night px-3 py-2.5">
+            <dt className="label text-mute">{label}</dt>
+            <dd className="font-display text-2xl leading-tight">{value}</dd>
           </div>
         ))}
       </dl>

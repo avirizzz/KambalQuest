@@ -1,37 +1,53 @@
-import Backdrop from "@/components/ui/Backdrop";
+"use client";
+
+import { useEffect, useRef } from "react";
 import LinkButton from "@/components/ui/LinkButton";
-import ConditionsCard from "@/components/live/ConditionsCard";
-import { ArrowRight } from "lucide-react";
+import { calm, gsap } from "@/lib/gsap";
+import Magnetic from "./Magnetic";
+import { FeelsLike, LiveLine } from "./LiveNow";
 
 export default function Hero() {
+  const root = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (calm()) return;
+    const ctx = gsap.context(() => {
+      gsap.from("[data-word]", { yPercent: 105, duration: 1.5, ease: "expo.out", delay: 0.15 });
+      gsap.from("[data-rise]", { opacity: 0, y: 20, duration: 0.9, stagger: 0.08, delay: 0.7, ease: "power2.out" });
+      gsap.to("[data-word]", {
+        "--by": "55%",
+        ease: "none",
+        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section className="relative isolate overflow-hidden px-4 pb-16 pt-28 lg:pb-24 lg:pt-36">
-      <Backdrop src="/images/hero-fog.jpg" priority />
-      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
-        <div>
-          <p className="edge inline-block rounded-full bg-white/70 px-3 py-1 font-mono text-xs uppercase tracking-widest backdrop-blur">
-            Delhi NCR · cold wave mode
-          </p>
-          <h1 className="mt-5 font-display text-5xl font-bold leading-[1.02] sm:text-6xl lg:text-7xl">
-            Nobody sleeps{" "}
-            <span className="underline decoration-amber decoration-8 underline-offset-4">cold</span>{" "}
-            tonight.
-          </h1>
-          <p className="mt-5 max-w-md text-lg text-slate">
-            Spot people braving the cold, score the need with live weather, and send volunteers
-            with the right blankets on the shortest route.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <LinkButton href="/home" tone="amber">
-              Start a quest <ArrowRight size={18} />
-            </LinkButton>
-            <LinkButton href="#how" tone="light">
-              See how it works
-            </LinkButton>
-          </div>
-        </div>
-        <ConditionsCard className="lg:ml-auto lg:w-full lg:max-w-sm" />
+    <header
+      ref={root}
+      id="top"
+      data-bg="#070b18"
+      data-fg="#e6eef5"
+      className="flex min-h-svh flex-col justify-between gap-[2vh] px-[5vw] pt-22 pb-[3vh] md:px-[4vw] md:pt-26 md:pb-[4vh]"
+    >
+      <div data-rise className="label flex flex-col gap-1 text-mute md:flex-row md:justify-between">
+        <span>Delhi NCR · Cold-wave drive</span>
+        <LiveLine />
       </div>
-    </section>
+      <h1 className="overflow-hidden">
+        <span data-word className="wordmark">Kambal</span>
+      </h1>
+      <div className="grid items-end gap-6 md:grid-cols-[1fr_auto_auto] md:gap-[3vw]">
+        <p data-rise className="max-w-[14em] font-display text-[clamp(1.7rem,2.9vw,3.2rem)] leading-[1.05] tracking-[-.015em] italic">
+          One blanket, one walk, one warmer night.
+        </p>
+        <div data-rise className="flex flex-wrap items-center gap-5 md:gap-6">
+          <Magnetic><LinkButton href="/home">Start a quest</LinkButton></Magnetic>
+          <a href="#story" className="ghost">How it works</a>
+        </div>
+        <div data-rise><FeelsLike /></div>
+      </div>
+    </header>
   );
 }

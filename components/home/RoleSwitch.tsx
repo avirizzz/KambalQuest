@@ -8,7 +8,7 @@ export function RoleSwitch() {
   const { role, setRole } = useRole();
   return (
     <section aria-label="Choose role">
-      <div className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+      <div className="no-bar -mx-[5vw] flex gap-2 overflow-x-auto px-[5vw] pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
         {roles.map((r) => {
           const Icon = r.icon;
           const on = r.id === role.id;
@@ -18,8 +18,8 @@ export function RoleSwitch() {
               onClick={() => setRole(r.id)}
               aria-pressed={on}
               className={clsx(
-                "edge flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-all",
-                on ? ["pop", r.tone] : "bg-white/60 text-slate",
+                "label flex shrink-0 items-center gap-2 border px-4 py-3 transition-colors duration-300 ease-snap",
+                on ? "border-gold bg-gold text-night" : "border-fg/20 text-mute hover:border-gold hover:text-gold",
               )}
             >
               <Icon className="size-4" />
@@ -28,7 +28,7 @@ export function RoleSwitch() {
           );
         })}
       </div>
-      <p className="mt-3 text-sm text-slate">{role.blurb}</p>
+      <p className="mt-4 max-w-[34ch] text-mute">{role.blurb}</p>
     </section>
   );
 }
