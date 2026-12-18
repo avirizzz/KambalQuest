@@ -138,3 +138,22 @@ body::after {
 @utility hex {
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
+
+/* Blanket fabric: woven texture drawn as SVG, no gradients. */
+@utility weave {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 6L6 0M-1 1L1-1M5 7L7 5' stroke='%23fff' stroke-opacity='.09'/%3E%3Cpath d='M0 3L3 0M3 6L6 3' stroke='%23000' stroke-opacity='.14'/%3E%3C/svg%3E");
+}
+
+@utility weave-wool {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0L8 8M8 0L0 8' stroke='%23fff' stroke-opacity='.11'/%3E%3Cpath d='M4 0V8M0 4H8' stroke='%23000' stroke-opacity='.12'/%3E%3C/svg%3E");
+}
+
+.fringe {
+  height: 1.75rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='28'%3E%3Cpath d='M2 0V26M6 0V22' stroke='%23d8c8a6' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
+}
+
+.fringe-v {
+  width: 1.75rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='9'%3E%3Cpath d='M0 2H26M0 6H22' stroke='%23d8c8a6' stroke-width='2'/%3E%3C/svg%3E") repeat-y;
+}

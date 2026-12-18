@@ -2,17 +2,18 @@ import "server-only";
 import { areas, inNcr, nearestArea } from "@/lib/areas";
 import type { SessionUser } from "@/lib/auth/users";
 import { genders, isWorn, itemNames, sizes } from "@/lib/catalog";
+import { ngos } from "@/lib/ops/ngos";
 import { ngoName, stockAdd } from "@/lib/ops/store";
 import type { Kind, LiveEvent, NewReq, Req } from "./types";
 
 type Listener = (e: LiveEvent) => void;
 type Db = { items: Map<string, Req>; subs: Set<Listener> };
-type Result = { ok: true; item: Req } | { ok: false; error: "missing" | "taken" | "forbidden" };
+export type Result = { ok: true; item: Req } | { ok: false; error: "missing" | "taken" | "forbidden" };
 
 const system = { id: "system", name: "Kambal Quest", role: "coordinator" } as const;
 
 const titleOf = (kind: Kind, item: string, qty: number) =>
-  kind === "need" ? `${item} needed` : kind === "spot" ? "Sleeping spot to verify" : `${qty} × ${item} to collect`;
+  kind === "need" ? `${item} needed` : kind === "spot" ? "Sleeping spot" : `${qty} × ${item} to collect`;
 
 function seed(): Db {
   const rows: [Kind, string, number, string][] = [
@@ -36,8 +37,8 @@ function seed(): Db {
 }
 
 // Survives dev hot reloads. Replace with DynamoDB plus AppSync subscriptions when the backend lands.
-const g = globalThis as unknown as { __kq2?: Db };
-const db = (g.__kq2 ??= seed());
+const g = globalThis as unknown as { __kq3?: Db };
+const db = (g.__kq3 ??= seed());
 
 const emit = (e: LiveEvent) => db.subs.forEach((fn) => fn(e));
 const jitter = () => (Math.random() - 0.5) * 0.008;
@@ -115,6 +116,46 @@ export function complete(id: string, helper: SessionUser) {
   );
   // A collected donation goes into the stock room.
   if (res.ok && res.item.kind === "donation") {
+    const { item, gender, size, qty } = res.item;
+    stockAdd({ item, gender: gender ?? "Any", size: size ?? "Free", qty });
+  }
+  return res;
+}
+
+const who = (u: SessionUser) => ({ id: u.id, name: u.name, ngo: ngoName(u.id) });
+const holds = (r: Req, u: SessionUser) => r.status === "accepted" && r.helper?.id === u.id;
+const reopen = (r: Req): Req => ({ ...r, status: "open", helper: undefined, acceptedAt: undefined });
+
+/** Anyone who sees an unverified spot can verify it, except whoever reported it. */
+export const verify = (id: string, user: SessionUser) =>
+  update(id, (r) =>
+    r.kind !== "spot" || r.status !== "open" ? "taken" : r.by.id === user.id ? "forbidden" : { ...r, status: "done", helper: who(user), doneAt: Date.now() },
+  );
+
+/** The helper gives the quest back. It returns to the queue for someone else. */
+export const cancel = (id: string, helper: SessionUser) => update(id, (r) => (holds(r, helper) ? reopen(r) : "forbidden"));
+
+/** The person was not there: drop this quest and take another open one in one step. */
+export function reroute(id: string, helper: SessionUser, to: string): Result {
+  const from = db.items.get(id);
+  const next = db.items.get(to);
+  if (!from || !next) return { ok: false, error: "missing" };
+  if (!holds(from, helper)) return { ok: false, error: "forbidden" };
+  if (next.id === from.id || next.status !== "open" || next.kind === "spot") return { ok: false, error: "taken" };
+  cancel(id, helper);
+  return accept(to, helper);
+}
+
+/** The person was not there: hand the items to an NGO drop-off. Closes the need and adds to stock. */
+export function toNgo(id: string, helper: SessionUser, ngoId: string): Result {
+  const ngo = ngos.find((n) => n.id === ngoId);
+  if (!ngo) return { ok: false, error: "missing" };
+  const res = update(id, (r) =>
+    !holds(r, helper) || r.kind !== "need" || !ngo.drop.takes.includes(r.item)
+      ? "forbidden"
+      : { ...r, status: "done", doneAt: Date.now(), drop: { id: ngo.id, name: ngo.name } },
+  );
+  if (res.ok) {
     const { item, gender, size, qty } = res.item;
     stockAdd({ item, gender: gender ?? "Any", size: size ?? "Free", qty });
   }

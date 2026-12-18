@@ -3,47 +3,68 @@
 import { useState } from "react";
 import { LiveMap } from "@/components/live/LiveMap";
 import { useLive } from "@/components/live/RequestsProvider";
-import { useCan } from "@/components/session/SessionProvider";
-import { etaMin, kmFromHub } from "@/lib/geo";
-import { kinds } from "@/lib/requests/types";
+import { useAlerts } from "@/components/ops/useAlerts";
+import { useNgos } from "@/components/ops/useNgos";
+import { Select } from "@/components/ui/Field";
+import { itemNames } from "@/lib/catalog";
+import { kmFromHub } from "@/lib/geo";
+import { Legend } from "./Legend";
+import { AlertPanel, DropPanel, RequestPanel } from "./Panels";
+
+const ALL = "Everything";
 
 export function MapScreen() {
-  const { items, accept } = useLive();
-  const canAccept = useCan("request:accept");
+  const { items } = useLive();
+  const { alerts } = useAlerts();
+  const ngos = useNgos();
   const [picked, setPicked] = useState<string | null>(null);
-  const r = items.find((x) => x.id === picked);
-  const km = r ? kmFromHub(r.lat, r.lng) : 0;
+  const [holding, setHolding] = useState(ALL);
+  const item = holding === ALL ? undefined : holding;
+
+  const [kind, key] = (picked ?? "").split(":");
+  const req = picked ? items.find((x) => x.id === picked) : undefined;
+  const drop = kind === "drop" ? ngos.find((n) => n.id === key) : undefined;
+  const alert = kind === "alert" ? alerts?.find((a) => a.id === key) : undefined;
+
+  const near = item ? ngos.filter((n) => n.drop.takes.includes(item)).sort((a, b) => kmFromHub(a.drop.lat, a.drop.lng) - kmFromHub(b.drop.lat, b.drop.lng)) : [];
+  const waiting = item ? items.filter((r) => r.kind === "need" && r.item === item && r.status !== "done").length : 0;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_22rem] lg:gap-8">
-      <LiveMap interactive selected={picked} onPick={setPicked} className="h-[62dvh] lg:h-[calc(100dvh-13rem)]" />
-      <aside className="border border-fg/15 p-5">
-        {r ? (
-          <>
-            <p className="label text-gold">{kinds[r.kind].label} · {r.status}</p>
-            <h2 className="mt-2 text-5xl leading-none">{r.title}</h2>
-            <p className="label mt-3 text-mute">
-              {r.area} · {km.toFixed(1)} km · {etaMin(km)} min · from {r.by.name}
-            </p>
-            {r.photo && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={r.photo} alt="Spot" className="mt-3 h-28 border border-fg/20" />
-            )}
-            {r.note && <p className="mt-3 text-mute">{r.note}</p>}
-            {r.status === "open" && canAccept && (
-              <button
-                onClick={() => accept(r.id)}
-                className="cta mt-5 w-full justify-center border-gold bg-gold text-night hover:border-fg hover:bg-fg"
-              >
-                {kinds[r.kind].verb}
-              </button>
-            )}
-            {r.helper && <p className="label mt-4 text-mute">Taken by {r.helper.name}</p>}
-          </>
-        ) : (
-          <p className="label text-mute">Tap a pin. Gold pins are waiting for a helper.</p>
-        )}
-      </aside>
+    <div className="flex flex-col gap-4">
+      <Select label="What do you have to give?" value={holding} options={[ALL, ...itemNames]} onChange={setHolding} className="max-w-xs" />
+      <div className="grid gap-4 lg:grid-cols-[1fr_22rem] lg:gap-8">
+        <LiveMap interactive item={item} selected={picked} onPick={setPicked} className="h-[62dvh] lg:h-[calc(100dvh-17rem)]" />
+        <aside className="flex flex-col gap-6 border border-fg/15 p-5">
+          {req ? (
+            <RequestPanel r={req} />
+          ) : drop ? (
+            <DropPanel n={drop} />
+          ) : alert ? (
+            <AlertPanel a={alert} />
+          ) : item ? (
+            <div>
+              <p className="label text-gold">{item}</p>
+              <p className="mt-2 text-mute">{waiting} {waiting === 1 ? "person needs" : "people need"} it. Or leave it at a drop-off.</p>
+              <ul className="mt-3">
+                {near.map((n) => (
+                  <li key={n.id} className="border-t border-fg/15 first:border-t-0">
+                    <button onClick={() => setPicked(`drop:${n.id}`)} className="group w-full py-3 text-left">
+                      <span className="block font-display text-2xl leading-tight group-hover:text-gold">{n.name}</span>
+                      <span className="label block text-mute">{n.drop.place}</span>
+                    </button>
+                  </li>
+                ))}
+                {!near.length && <li className="label py-3 text-mute">No NGO takes {item}.</li>}
+              </ul>
+            </div>
+          ) : (
+            <p className="label text-mute">Tap a symbol. Pick what you carry to see who needs it and where to leave it.</p>
+          )}
+          <div className="mt-auto border-t border-fg/15 pt-4">
+            <Legend />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

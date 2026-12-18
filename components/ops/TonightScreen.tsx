@@ -6,7 +6,7 @@ import useSWR from "swr";
 import { getJson } from "@/lib/call";
 import { kmFromHub } from "@/lib/geo";
 import type { Msg } from "@/lib/ops/types";
-import type { Req } from "@/lib/requests/types";
+import { stateOf, type Req } from "@/lib/requests/types";
 import { ago, useNow } from "@/lib/useNow";
 import { Section } from "@/components/home/Section";
 import { useLive } from "@/components/live/RequestsProvider";
@@ -102,6 +102,7 @@ function List({ rows, now, empty, show }: { rows: Req[]; now: number; empty: str
             <p className="label mt-1 text-mute">
               {r.area} · {kmFromHub(r.lat, r.lng).toFixed(1)} km · {ago(r.at, now)}
               {r.behalf ? " · raised for a seeker" : ""}
+              {r.kind === "spot" ? ` · ${stateOf(r)}${r.helper ? ` by ${r.helper.name}` : ""}` : ""}
             </p>
             {show === "helper" && r.helper && (
               <p className="label mt-1 text-gold">

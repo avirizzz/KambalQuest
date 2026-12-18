@@ -22,7 +22,10 @@ export type Req = {
   status: Status;
   at: number;
   by: Who & { role: RoleId };
+  /** Who took it. For a spot, who verified it. */
   helper?: Who & { ngo?: string };
+  /** Set when the helper handed a need's items to an NGO drop-off instead of the seeker. */
+  drop?: { id: string; name: string };
   acceptedAt?: number;
   doneAt?: number;
 };
@@ -46,6 +49,9 @@ export type NewReq = {
 export type Draft = { kind: Kind | "message"; behalf?: boolean };
 
 export type LiveEvent = { type: "snapshot"; items: Req[] } | { type: "created" | "updated"; item: Req };
+
+/** One word for where a request stands. A spot is unverified until someone passing by checks it. */
+export const stateOf = (r: Req) => (r.kind === "spot" ? (r.status === "done" ? "verified" : "unverified") : r.status);
 
 export const kinds: Record<Kind, { label: string; verb: string; done: string }> = {
   need: { label: "Need", verb: "Deliver", done: "Delivered" },

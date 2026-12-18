@@ -7,6 +7,7 @@ import { useLive } from "@/components/live/RequestsProvider";
 import { useSession } from "@/components/session/SessionProvider";
 
 const steps = ["open", "accepted", "done"] as const;
+const two = ["open", "done"] as const;
 
 /** Live tracker for requests the signed-in user sent. */
 export function MyRequests() {
@@ -33,10 +34,12 @@ export function MyRequests() {
 }
 
 function Track({ r }: { r: Req }) {
-  const at = steps.indexOf(r.status);
-  const names = ["Sent", r.helper ? `Accepted by ${r.helper.name}` : "Accepted", kinds[r.kind].done];
+  const spot = r.kind === "spot";
+  const at = (spot ? two : steps).indexOf(r.status as never);
+  const last = r.drop ? `Handed to ${r.drop.name}` : spot && r.helper ? `Verified by ${r.helper.name}` : kinds[r.kind].done;
+  const names = spot ? ["Reported", last] : ["Sent", r.helper ? `Accepted by ${r.helper.name}` : "Accepted", last];
   return (
-    <ol className="mt-3 grid grid-cols-3 gap-1">
+    <ol className={clsx("mt-3 grid gap-1", spot ? "grid-cols-2" : "grid-cols-3")}>
       {names.map((n, i) => (
         <li key={n} className="min-w-0">
           <span className={clsx("block h-1 transition-colors duration-500 ease-snap", i <= at ? "bg-gold" : "bg-fg/15")} />

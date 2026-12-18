@@ -1,10 +1,9 @@
 import { Suspense, type ReactNode } from "react";
-import { Sidebar } from "@/components/home/Sidebar";
 import { TopBar } from "@/components/home/TopBar";
 import { Composer } from "@/components/live/Composer";
 import { RequestPopup } from "@/components/live/RequestPopup";
 import { RequestsProvider } from "@/components/live/RequestsProvider";
-import { Dock } from "@/components/nav/Dock";
+import { SwipeNav } from "@/components/nav/SwipeNav";
 import { SessionProvider } from "@/components/session/SessionProvider";
 import { requireSession } from "@/lib/auth/session";
 
@@ -21,12 +20,9 @@ async function Shell({ children }: { children: ReactNode }) {
   return (
     <SessionProvider user={user}>
       <RequestsProvider>
-        <Sidebar />
-        <div className="lg:pl-64">
-          <TopBar />
-          <main className="mx-auto max-w-6xl px-[5vw] pb-32 lg:px-8 lg:pb-10">{children}</main>
-        </div>
-        <Dock />
+        <TopBar />
+        <main className="mx-auto max-w-6xl px-[5vw] pb-10 lg:px-8">{children}</main>
+        <SwipeNav />
         <RequestPopup />
         <Composer />
       </RequestsProvider>

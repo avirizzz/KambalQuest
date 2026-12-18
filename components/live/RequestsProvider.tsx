@@ -14,6 +14,14 @@ type Ctx = {
   create: (req: NewReq) => Promise<string | null>;
   accept: (id: string) => Promise<string | null>;
   complete: (id: string) => Promise<string | null>;
+  /** Confirm an unverified sleeping spot. No need to accept it first. */
+  verify: (id: string) => Promise<string | null>;
+  /** Give the quest back to the queue. */
+  cancel: (id: string) => Promise<string | null>;
+  /** Drop this quest and take another one. */
+  reroute: (id: string, to: string) => Promise<string | null>;
+  /** Hand a need's items to an NGO drop-off instead. */
+  toNgo: (id: string, ngoId: string) => Promise<string | null>;
   /** Close the popup. The request stays open in Quests near you. */
   dismiss: (id: string) => void;
 };
@@ -51,6 +59,10 @@ export function RequestsProvider({ children }: { children: ReactNode }) {
       create: (req) => call("/api/requests", "POST", req),
       accept: (id) => call(`/api/requests/${id}`, "PATCH", { action: "accept" }),
       complete: (id) => call(`/api/requests/${id}`, "PATCH", { action: "complete" }),
+      verify: (id) => call(`/api/requests/${id}`, "PATCH", { action: "verify" }),
+      cancel: (id) => call(`/api/requests/${id}`, "PATCH", { action: "cancel" }),
+      reroute: (id, to) => call(`/api/requests/${id}`, "PATCH", { action: "reroute", to }),
+      toNgo: (id, ngoId) => call(`/api/requests/${id}`, "PATCH", { action: "toNgo", ngoId }),
     };
   }, [byId, incoming, draft, dismiss]);
 

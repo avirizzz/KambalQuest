@@ -26,11 +26,11 @@ function seed(): Db {
     ],
     alerts: [
       {
-        id: "alert-1", title: "Blanket drive, Old Delhi Station", city: "Delhi", at: Date.now() - 3_600_000, by: kabir,
+        id: "alert-1", title: "Blanket drive, Old Delhi Station", city: "Delhi", area: "Old Delhi Station", at: Date.now() - 3_600_000, by: kabir,
         body: "Meet at platform 1 gate at 9 pm. Bring a torch. We hand out 60 blankets.", slots: 6, joined: [],
       },
       {
-        id: "alert-2", title: "Cold wave warning tonight", city: "Delhi", at: Date.now() - 7_200_000, by: kabir,
+        id: "alert-2", title: "Cold wave warning tonight", city: "Delhi", area: "Yamuna Pushta", at: Date.now() - 7_200_000, by: kabir,
         body: "Dense fog and 4 degrees expected after midnight. Extra rounds on the Yamuna side.", joined: [],
       },
     ],
@@ -40,8 +40,8 @@ function seed(): Db {
 }
 
 // Survives dev hot reloads. Replace with DynamoDB when the backend lands.
-const g = globalThis as unknown as { __kqOps?: Db };
-const db = (g.__kqOps ??= seed());
+const g = globalThis as unknown as { __kqOps2?: Db };
+const db = (g.__kqOps2 ??= seed());
 
 /** The NGO a user belongs to. A coordinator belongs to the one they run. */
 export const ngoOf = (userId: string) => ngos.find((n) => n.coordinator === userId)?.id ?? db.members.get(userId);

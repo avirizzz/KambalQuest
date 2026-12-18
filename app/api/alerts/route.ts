@@ -1,4 +1,4 @@
-import { cities } from "@/lib/areas";
+import { areas, cities } from "@/lib/areas";
 import { can } from "@/lib/auth/roles";
 import { getSession } from "@/lib/auth/session";
 import { alertAdd, alertsFor, ngoOf } from "@/lib/ops/store";
@@ -24,8 +24,9 @@ export async function POST(req: Request) {
   if (b.audience === "ngo" && !ngoOf(user.id)) return new Response("You do not run an NGO", { status: 400 });
 
   const city = cities.includes(b.city) ? b.city : "Delhi";
+  const area = areas.find((a) => a.name === b.area && a.city === city)?.name;
   const made = alertAdd({
-    title, body, city, slots,
+    title, body, city, area, slots,
     by: { id: user.id, name: user.name },
     ngoId: b.audience === "ngo" ? ngoOf(user.id) : undefined,
   });

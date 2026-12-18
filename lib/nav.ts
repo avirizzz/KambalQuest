@@ -1,15 +1,78 @@
-import { Bell, Boxes, House, Map, Radar, Swords, UserRound, type LucideIcon } from "lucide-react";
+import {
+  Bell,
+  Boxes,
+  House,
+  Map,
+  Radar,
+  Swords,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import type { Perm } from "./auth/roles";
 
-/** `dock: false` keeps a tab out of the phone dock. It still shows in the desktop sidebar. */
-export type Tab = { id: string; label: string; href: string; icon: LucideIcon; live?: boolean; perm?: Perm; dock?: boolean };
+/** `shade` is the wool dye: resting colour, then the lighter dye shown on hover and press. */
+export type Tab = {
+  id: string;
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  shade: [string, string];
+  perm?: Perm;
+};
 
 export const tabs: Tab[] = [
-  { id: "home", label: "Home", href: "/home", icon: House, live: true },
-  { id: "map", label: "Map", href: "/map", icon: Map, live: true, perm: "map:view" },
-  { id: "quests", label: "Quests", href: "/quests", icon: Swords, live: true, perm: "quest:view" },
-  { id: "tonight", label: "Tonight", href: "/tonight", icon: Radar, live: true, perm: "tonight:view", dock: false },
-  { id: "stock", label: "Stock", href: "/stock", icon: Boxes, live: true, perm: "stock:manage", dock: false },
-  { id: "alerts", label: "Alerts", href: "/alerts", icon: Bell, live: true, perm: "alert:view" },
-  { id: "me", label: "Me", href: "/me", icon: UserRound, live: true },
+  {
+    id: "home",
+    label: "Home",
+    href: "/home",
+    icon: House,
+    shade: ["#1d2b5c", "#2f4390"],
+  },
+  {
+    id: "map",
+    label: "Map",
+    href: "/map",
+    icon: Map,
+    shade: ["#0f4a47", "#187a74"],
+    perm: "map:view",
+  },
+  {
+    id: "quests",
+    label: "Quests",
+    href: "/quests",
+    icon: Swords,
+    shade: ["#7a1f1f", "#b8332b"],
+    perm: "quest:view",
+  },
+  {
+    id: "tonight",
+    label: "Tonight",
+    href: "/tonight",
+    icon: Radar,
+    shade: ["#4a1d4f", "#7b3280"],
+    perm: "tonight:view",
+  },
+  {
+    id: "stock",
+    label: "Stock",
+    href: "/stock",
+    icon: Boxes,
+    shade: ["#6e4710", "#a96f14"],
+    perm: "stock:manage",
+  },
+  {
+    id: "alerts",
+    label: "Alerts",
+    href: "/alerts",
+    icon: Bell,
+    shade: ["#8a3010", "#e0561f"],
+    perm: "alert:view",
+  },
+  {
+    id: "me",
+    label: "Me",
+    href: "/me",
+    icon: UserRound,
+    shade: ["#2c313d", "#6b7385"],
+  },
 ];

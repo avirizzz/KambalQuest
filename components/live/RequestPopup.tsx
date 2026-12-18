@@ -19,7 +19,7 @@ export function RequestPopup() {
 
 function Card({ r, more }: { r: Req; more: number }) {
   const me = useSession();
-  const { accept, dismiss } = useLive();
+  const { accept, verify, dismiss } = useLive();
   const [left, setLeft] = useState(LIFE);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -44,7 +44,7 @@ function Card({ r, more }: { r: Req; more: number }) {
 
   async function take() {
     setBusy(true);
-    const err = await accept(r.id);
+    const err = await (r.kind === "spot" ? verify(r.id) : accept(r.id));
     if (err) {
       setError(err === "taken" ? "Someone else just took it." : err);
       setBusy(false);
@@ -93,7 +93,7 @@ function Card({ r, more }: { r: Req; more: number }) {
           {error && <p className="label mt-3 text-flame">{error}</p>}
 
           {gone ? (
-            <p className="label mt-5 border border-fg/15 p-4 text-center text-mute">Taken by {r.helper?.name}</p>
+            <p className="label mt-5 border border-fg/15 p-4 text-center text-mute">{r.kind === "spot" ? "Verified" : "Taken"} by {r.helper?.name}</p>
           ) : (
             <div className="mt-5 grid grid-cols-[1fr_2fr] gap-2">
               <button onClick={() => dismiss(r.id)} className="cta justify-center border-fg/25 hover:border-gold hover:text-gold">
@@ -104,7 +104,7 @@ function Card({ r, more }: { r: Req; more: number }) {
                 disabled={busy}
                 className="cta justify-center border-gold bg-gold text-night hover:border-fg hover:bg-fg disabled:opacity-60"
               >
-                <Check className="size-4" /> Accept
+                <Check className="size-4" /> {r.kind === "spot" ? "Verify" : "Accept"}
               </button>
             </div>
           )}
